@@ -60,10 +60,14 @@ export function PillTabs({
             // text-sm y sm:py-3.5/sm:text-[17px]): un toquecito más grandes
             // - pedido explícito (idiomas de Lenguas Extranjeras, lenguajes
             // de Educación Artística).
-            className={`rounded-[9px] border py-2.5 font-normal leading-[1.08] tracking-[-0.035em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#494963] hover:bg-[var(--tab)] hover:text-[var(--tab-fg)] sm:py-4 sm:text-lg ${active ? "bg-[var(--tab)] text-[var(--tab-fg)]" : "bg-white text-[var(--tab)]"} ${
+            className={`rounded-[9px] border py-2.5 font-normal leading-[1.08] tracking-[-0.035em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#494963] hover:bg-[var(--tab)] hover:text-[var(--tab-fg)] sm:py-4 ${active ? "bg-[var(--tab)] text-[var(--tab-fg)]" : "bg-white text-[var(--tab)]"} ${
               // fill: mismo alto, el ancho repartido en la fila; en celular,
               // texto un punto más chico para que "1er grado" entre en una línea.
-              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 text-center text-sm max-[359px]:text-[13px] sm:px-3 lg:basis-0" : "px-3.5 text-[15px] sm:px-5"
+              // Sin fill (lenguajes de Artística, idiomas): el texto escala con
+              // el ancho igual que el menú de áreas (clamp 15px-1.35vw) y con
+              // tope en 18px, para no quedar más grande que esos botones en
+              // tablet y escritorio chico (pedido de Agus, 2026-12-02).
+              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 text-center text-sm max-[359px]:text-[13px] sm:px-3 sm:text-lg lg:basis-0" : "px-3.5 text-[15px] sm:px-5 sm:text-[clamp(15px,1.35vw,18px)]"
             }`}
             style={{ borderColor: color, ["--tab" as string]: color, ["--tab-fg" as string]: activeForeground }}
           >
