@@ -1,4 +1,4 @@
-import { contenidosMatematica, type ContenidosSecuencia } from "@/lib/contenidos-secuencias";
+import { contenidosMatematica, descripcionesMatematica, type ContenidosSecuencia } from "@/lib/contenidos-secuencias";
 
 /* ─────────────────────────────────────────────
  * Cuadernillos de Matemática (Primaria): la secuencia didáctica de cada uno y
@@ -47,7 +47,7 @@ export type ClaveCuadernillo = keyof typeof secuencias;
  * "4to-n1-1"...). */
 export function cuadernilloMatematica(clave: ClaveCuadernillo) {
   const { secuencia, eje } = secuencias[clave];
-  const contenidos: ContenidosSecuencia = { secuencia, ejes: [{ eje, items: contenidosMatematica[clave] }] };
+  const contenidos: ContenidosSecuencia = { secuencia, descripcion: descripcionesMatematica[clave], ejes: [{ eje, items: contenidosMatematica[clave] }] };
   return {
     portada: `/portadas/nuevas/matematica-${clave}.jpg`,
     bajada: `Secuencia didáctica: ${secuencia}\u00a0· ${eje}`,

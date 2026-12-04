@@ -1,14 +1,13 @@
 /* ─────────────────────────────────────────────
- * Contenidos de cada secuencia, para «Ver contenidos» en las tarjetas con
- * portada de los repositorios (pedido de Visuales Curricular, 2026-11-24).
- * El popover muestra cada eje con su bajada (los contenidos), como el diseño
- * de Visuales Curricular (2026-11-25).
- * Simulación para mostrar al Ministerio: las listas están tomadas del
- * apartado «Contenidos» de cada PDF (relevado el 2026-11-25), con los
- * subítems unidos a su ítem. Ciencias Sociales 4°, de la propuesta de Agu.
- * Articulación no tiene ese apartado: van las técnicas de estudio
- * (estudiantes) y los cuatro ejes de cada secuencia (docentes), tal como los
- * presenta cada cuadernillo.
+ * Contenidos de cada secuencia, para «Ver más contenidos» en los
+ * repositorios de las áreas (mockup de Cami, Visuales Curricular,
+ * 2026-12-04): debajo del título, la bajada (ejes + una oración de 15
+ * palabras como máximo) y, al desplegar, la portada con cada eje y sus
+ * contenidos (70 palabras como máximo).
+ * Solo Ciencias Sociales 4° es el texto real de la propuesta de Agu; el
+ * resto es una simulación con esas mismas condiciones, a partir del
+ * apartado «Contenidos» de cada PDF (relevado el 2026-11-25). A validar con
+ * cada equipo.
  * ───────────────────────────────────────────── */
 
 export interface EjeContenidos {
@@ -19,109 +18,151 @@ export interface EjeContenidos {
 export interface ContenidosSecuencia {
   /** Nombre de la secuencia, cuando la tarjeta lleva otro (Matemática). */
   secuencia?: string;
+  /** Breve descripción: una oración, 15 palabras como máximo. */
+  descripcion?: string;
   ejes: EjeContenidos[];
 }
 
+/** Bajada de la fila: los ejes y la breve descripción. */
+export function bajadaSecuencia(contenidos: ContenidosSecuencia) {
+  return [contenidos.ejes.map((e) => e.eje.replace(/\.$/, "")).join(" · "), contenidos.descripcion].filter(Boolean).join(" · ");
+}
+
 /* ── Matemática: un eje por cuadernillo (lib/matematica-secuencias.ts) ── */
+export const descripcionesMatematica: Record<string, string> = {
+  "1ro-n1": "Juegos para leer, escribir y comparar números y descubrir regularidades de la serie.",
+  "1ro-n1-1": "Construir un repertorio de sumas y restas memorizadas para resolver cálculos más complejos.",
+  "1ro-n1-2": "Explorar, comparar y agrupar figuras planas a partir de sus lados y vértices.",
+  "1ro-n1-3": "Resolver problemas de sumar y restar y construir estrategias propias de cálculo.",
+  "2do-n1": "Ampliar el repertorio de sumas y restas memorizadas con decenas y centenas enteras.",
+  "2do-n1-1": "Reconocer y comparar características de figuras planas copiándolas y describiéndolas.",
+  "2do-n1-2": "Descubrir regularidades de la serie numérica y el valor posicional de las cifras.",
+  "2do-n1-3": "Primeros problemas de multiplicar y repartir, con juegos y cálculos mentales.",
+  "3ro-n1": "Reconocer propiedades de figuras planas y copiarlas o construirlas con regla y escuadra.",
+  "3ro-n1-1": "Resolver problemas de transformación y comparación ampliando el repertorio de sumas y restas.",
+  "3ro-n1-2": "Multiplicar y dividir por 10, 100 y 1000 y validar estrategias con calculadora.",
+  "3ro-n1-3": "Leer, escribir y descomponer números grandes con medallas, cajeros y encuestas.",
+  "4to-n1": "Explorar la tabla pitagórica y usar sus relaciones para multiplicar y dividir.",
+  "4to-n1-1": "Identificar rectángulos, cuadrados y rombos por sus lados, ángulos y diagonales.",
+  "5to-n1": "Construir circunferencias y triángulos con regla y compás y clasificar triángulos por sus lados.",
+  "5to-n1-1": "Multiplicar y dividir en situaciones cotidianas y construir algoritmos usando sus propiedades.",
+  "6to-n1": "Calcular porcentajes para analizar descuentos, promociones y financiaciones.",
+  "6to-n1-1": "Usar el cociente y el resto para resolver problemas de iteración.",
+  "7mo-n1": "Analizar relaciones de proporcionalidad y sus representaciones a partir de los Juegos Suramericanos.",
+  "7mo-n1-1": "Explorar regularidades en colecciones y polígonos para llegar a fórmulas.",
+};
+
 export const contenidosMatematica: Record<string, string[]> = {
   "1ro-n1": [
-    "El uso de números naturales de una, dos y más cifras, a través de su designación oral y representación escrita, al determinar y comparar cantidades y posiciones.",
-    "El conteo de cantidades más o menos numerosas a través del recitado de una porción significativa de la serie numérica en escalas, ascendentes y descendentes, de 1 en 1 y de 10 en 10.",
-    "Las composiciones y descomposiciones aditivas equivalentes de números mayores que 10 como suma de múltiplos de 10 más un dígito (Ej. 23 = 10 + 10 + 3 = 20 + 3).",
-    "El reconocimiento y uso de las regularidades en la serie numérica y análisis del valor posicional en distintos contextos al leer, nombrar, escribir y comparar números de una, dos y más cifras y al operar con ellos.",
-    "El uso de la calculadora para el análisis del valor de una cifra según la posición que ocupa en el número.",
+    "Uso de números de una, dos y más cifras al determinar y comparar cantidades y posiciones.",
+    "Conteo de colecciones recitando la serie de 1 en 1 y de 10 en 10.",
+    "Composición y descomposición aditiva de números mayores que 10.",
+    "Regularidades de la serie numérica y valor posicional al leer, escribir y comparar números.",
+    "Uso de la calculadora para analizar el valor de cada cifra.",
   ],
   "1ro-n1-1": [
-    "Construcción y uso progresivo de un repertorio memorizado de resultados de sumas y restas: sumas que dan 10, sus restas asociadas y complementos a 10; sumas de dígitos iguales.",
-    "Construcción de variados procedimientos de cálculo de sumas y restas basados en descomposiciones aditivas, centrados en el cálculo horizontal y en las propiedades conmutativa y asociativa de la adición.",
+    "Construcción y uso progresivo de un repertorio memorizado de sumas y restas: sumas que dan 10, sus restas asociadas, complementos a 10 y sumas de dígitos iguales.",
+    "Procedimientos de cálculo de sumas y restas basados en descomposiciones aditivas y en las propiedades conmutativa y asociativa.",
   ],
   "1ro-n1-2": [
-    "Exploración, reconocimiento y comparación de las características de las figuras planas como cantidad de lados, cantidad de vértices, lados rectos y curvos, cantidad de lados iguales, mediante tareas como: reflexión del copiado con modelo presente, composición de figuras a partir de otras dadas, descripción oral y escrita (juegos de adivinanzas, producción de mensajes, producción de conjeturas y análisis de afirmaciones dadas argumentando su validez).",
-    "Elaboración de diversos agrupamientos de figuras de acuerdo a algunas características comunes.",
+    "Exploración y comparación de figuras planas: cantidad de lados y vértices, lados rectos y curvos, lados iguales.",
+    "Copiado de figuras con modelo presente y composición de figuras a partir de otras.",
+    "Descripción oral y escrita: adivinanzas, mensajes y conjeturas argumentadas.",
+    "Agrupamientos de figuras según características comunes.",
   ],
   "1ro-n1-3": [
-    "Construcción de variados procedimientos de cálculo de sumas y restas basados en descomposiciones aditivas, centrados en el cálculo horizontal y en las propiedades conmutativa y asociativa de la adición.",
-    "Adición y sustracción con distintos significados: de composición (reunir, separar), de transformación (agregar, avanzar, ganar, quitar, retroceder, perder).",
+    "Procedimientos de cálculo de sumas y restas basados en descomposiciones aditivas y en el cálculo horizontal.",
+    "Propiedades conmutativa y asociativa de la adición.",
+    "Sumas y restas con distintos significados: reunir, separar, agregar, avanzar, quitar y retroceder.",
   ],
   "2do-n1": [
-    "La adición y la sustracción con distintos significados.",
-    "La construcción y el uso progresivo de un repertorio memorizado de resultados de sumas y restas: sumas de decenas enteras que dan 100, restas asociadas y complementos a 100, sumas de centenas enteras y un número cualquiera de una o dos cifras y sus restas asociadas.",
-    "El uso y análisis de variados procedimientos de cálculos de sumas y restas, basados en las propiedades conmutativa y asociativa de la adición.",
+    "Adición y sustracción con distintos significados.",
+    "Repertorio memorizado de sumas y restas: decenas enteras que dan 100, complementos a 100 y sumas de centenas con números de una o dos cifras.",
+    "Procedimientos de cálculo basados en las propiedades conmutativa y asociativa.",
   ],
   "2do-n1-1": [
-    "Exploración, reconocimiento y comparación de las características de las figuras planas como cantidad de lados, cantidad de vértices, lados rectos y curvos, cantidad de lados iguales, mediante tareas como: reflexión del copiado con modelo presente, descripción oral y escrita (producción de mensajes, producción de conjeturas y análisis de afirmaciones dadas argumentando su validez).",
-    "Elaboración de diversos agrupamientos de figuras de acuerdo a algunas características comunes.",
+    "Exploración y comparación de figuras planas: cantidad de lados y vértices, lados rectos y curvos, lados iguales.",
+    "Copiado de figuras con modelo presente.",
+    "Producción de mensajes, conjeturas y análisis de afirmaciones argumentando su validez.",
+    "Agrupamientos de figuras según características comunes.",
   ],
   "2do-n1-2": [
-    "El reconocimiento y uso de las regularidades en la serie numérica y el análisis del valor posicional en distintos contextos al leer, nombrar, escribir y comparar números de una, dos, tres y más cifras y al operar con ellos.",
+    "Regularidades en la serie numérica oral y escrita.",
+    "Valor posicional al leer, nombrar, escribir y comparar números de una, dos, tres y más cifras.",
+    "Uso de esas regularidades al operar con números.",
   ],
   "2do-n1-3": [
-    "Multiplicación y división con distintos significados: proporcionalidad directa simple, incluidos los de organización rectangular; reparto equitativo, partición y análisis del resto en situaciones que admitan diferentes procedimientos: gráficos, reparto uno a uno, sumas o restas reiteradas, cálculos mentales.",
-    "Expresión simbólica de las acciones realizadas (x, :, =).",
-    "Construcción y uso progresivo de un repertorio memorizado de multiplicaciones y divisiones para resolver otros cálculos (dobles y mitades, triples y tercios, por 5 y por 10).",
+    "Multiplicación y división: proporcionalidad simple, organizaciones rectangulares y repartos equitativos.",
+    "Análisis del resto con gráficos, sumas o restas reiteradas y cálculo mental.",
+    "Escritura de las operaciones con los signos x, : e =.",
+    "Repertorio memorizado: dobles y mitades, triples y tercios, por 5 y por 10.",
   ],
   "3ro-n1": [
-    "El reconocimiento y comparación de las características de figuras planas como cantidad de lados, cantidad de vértices, lados rectos y curvos, cantidad de lados iguales, presencia de diagonales, mediante diversas tareas geométricas.",
-    "El uso de la regla y la escuadra para el copiado o construcción de figuras.",
+    "Reconocimiento y comparación de figuras planas: lados, vértices, lados rectos y curvos, lados iguales y diagonales.",
+    "Uso de la regla y la escuadra para copiar o construir figuras.",
   ],
   "3ro-n1-1": [
-    "Adición y sustracción con distintos significados: de transformación (búsqueda del estado inicial, incógnita en la transformación, combinación de transformaciones) y de relación (comparar dos cantidades, establecer la diferencia entre dos colecciones), por medio de diferentes estrategias y de una posterior comparación.",
-    "Construcción y uso progresivo de un repertorio memorizado de resultados de sumas y restas para resolver otros cálculos: sumas de centenas enteras que dan 1.000, restas asociadas y complementos a 1.000, sumas de centenas enteras y sus restas asociadas.",
+    "Sumas y restas para transformar y comparar cantidades: estado inicial, transformaciones y diferencias.",
+    "Repertorio memorizado: centenas enteras que dan 1.000, restas asociadas y complementos a 1.000.",
+    "Sumas de centenas enteras y sus restas asociadas.",
   ],
   "3ro-n1-2": [
-    "Multiplicación y división con distintos significados: proporcionalidad directa simple, incluidos los de organización rectangular.",
-    "Construcción y uso progresivo de un repertorio memorizado de resultados de multiplicaciones y divisiones por 10, por 100 y por 1000 y otros construidos a partir de ellos.",
-    "Resolución de cálculos sencillos con la calculadora para construir, validar y usar variadas estrategias de cálculo para sumar, restar, multiplicar y dividir.",
+    "Multiplicación y división en problemas de proporcionalidad y organizaciones rectangulares.",
+    "Repertorio memorizado de multiplicaciones y divisiones por 10, 100 y 1000.",
+    "Uso de la calculadora para construir y validar estrategias de cálculo.",
   ],
   "3ro-n1-3": [
-    "Uso de números naturales de una, dos, tres, cuatro y más cifras, a través de su designación oral y representación escrita, al comparar cantidades.",
-    "Composiciones y descomposiciones aditivas y multiplicativas de números de cuatro cifras (Ejemplo: 2.345 = 2.000 + 300 + 40 + 5 = 2x1.000 + 3x100 + 4x10 + 5x1).",
-    "Análisis del valor de una cifra según la posición que ocupa en el número a través de la calculadora.",
-    "Interpretación de información recolectada con encuestas simples (variables cualitativas y cuantitativas discretas) y presentada en diferentes soportes (imágenes, tablas, gráfico de barras, pictogramas).",
+    "Lectura, escritura y comparación de números de cuatro y más cifras.",
+    "Composiciones y descomposiciones aditivas y multiplicativas (2.345 = 2x1.000 + 3x100 + 4x10 + 5).",
+    "Valor de cada cifra según su posición, con calculadora.",
+    "Interpretación de encuestas simples en tablas, gráficos de barras y pictogramas.",
   ],
   "4to-n1": [
-    "La multiplicación y la división con el significado de proporcionalidad directa.",
-    "Repertorio memorizado de multiplicaciones y divisiones y relaciones entre los productos de la tabla pitagórica.",
-    "Propiedades conmutativa y asociativa de la adición y multiplicación, y de la propiedad distributiva de la multiplicación respecto a la adición y sustracción (en esta secuencia sólo se desarrolla la propiedad distributiva con respecto a la adición).",
+    "Multiplicación y división con el significado de proporcionalidad directa.",
+    "Repertorio memorizado de multiplicaciones y divisiones y relaciones en la tabla pitagórica.",
+    "Propiedades conmutativa, asociativa y distributiva respecto de la suma.",
   ],
   "4to-n1-1": [
-    "Reconocimiento y comparación de las propiedades de rectángulos, cuadrados y rombos: posición relativa de sus lados, cantidad de lados iguales, presencia o ausencia de ángulos rectos, posición relativa, longitud y ubicación del punto de intersección de las diagonales, mediante la reflexión del copiado y comunicación.",
-    "Construcción de rectángulos, cuadrados y rombos explorando la unicidad y la posibilidad de construcción a partir de los datos dados y usando distintos instrumentos geométricos y/o software pertinente.",
+    "Propiedades de rectángulos, cuadrados y rombos: lados, ángulos rectos y diagonales.",
+    "Copiado y comunicación de figuras a partir de pistas.",
+    "Construcción de figuras con instrumentos geométricos o software, analizando si la construcción es única.",
   ],
   "5to-n1": [
-    "La construcción de las nociones de circunferencia y círculo como lugar geométrico.",
-    "La construcción de triángulos, con regla, escuadra, compás y transportador, explorando la unicidad y las condiciones que hacen posible su construcción. Propiedad triangular.",
-    "La elaboración de la clasificación de triángulos considerando dos propiedades comunes: la longitud de sus lados y la amplitud de sus ángulos (en esta secuencia se aborda únicamente la clasificación según la longitud de sus lados).",
+    "Circunferencia y círculo como lugar geométrico.",
+    "Construcción de triángulos con regla, escuadra y compás: unicidad y propiedad triangular.",
+    "Clasificación de triángulos según la longitud de sus lados.",
   ],
   "5to-n1-1": [
-    "Multiplicación y división, analizando sus propiedades y su significado en la proporcionalidad directa, incluyendo fracciones y números decimales en una de las cantidades que se relacionan.",
-    "División con el significado de reparto y partición: análisis del resto y evaluación de la razonabilidad del resultado.",
-    "Uso y explicitación de las propiedades conmutativa y asociativa de la adición y de la multiplicación y de la propiedad distributiva de la multiplicación respecto a la adición y la sustracción para fundamentar procedimientos de cálculos.",
-    "Uso de diferentes repertorios de productos memorizados y de la propiedad distributiva de la multiplicación respecto a la adición para construir diversos algoritmos de multiplicación por números de una y más cifras.",
+    "Multiplicación y división en la proporcionalidad directa, con fracciones y decimales.",
+    "División como reparto y partición: análisis del resto y razonabilidad del resultado.",
+    "Propiedades de la suma y la multiplicación para fundamentar cálculos.",
+    "Algoritmos de multiplicación por números de una y más cifras.",
   ],
   "6to-n1": [
-    "La proporcionalidad directa: el porcentaje como una constante de proporcionalidad.",
-    "Equivalencias entre distintas expresiones fraccionarias, decimales y porcentuales.",
-    "El análisis de descuentos, promociones y opciones de financiación, mediante la interpretación de tablas o folletos y el cálculo de porcentajes para evaluar su conveniencia según el precio final, los plazos y otras condiciones.",
+    "El porcentaje como constante de proporcionalidad directa.",
+    "Equivalencias entre fracciones, decimales y porcentajes.",
+    "Análisis de descuentos, promociones y financiaciones en tablas y folletos.",
+    "Cálculo de porcentajes para evaluar la conveniencia según el precio final y los plazos.",
   ],
   "6to-n1-1": [
-    "División con el significado de iteración en situaciones resueltas por medio del uso del cociente y el resto.",
-    "Análisis de la relación entre dividendo (D), divisor (d), cociente (c) y resto (r): D = d × c + r, r < d.",
+    "División con el significado de iteración, usando el cociente y el resto.",
+    "Relación entre dividendo, divisor, cociente y resto: D = d × c + r, con r < d.",
   ],
   "7mo-n1": [
-    "Reconocimiento de situaciones de proporcionalidad directa, inversa y de aquellas que no lo son, representadas de distintos modos. Formulación de conjeturas sobre sus características. Análisis y argumentación de su validez.",
-    "La formulación y validación de conjeturas acerca de la variación de perímetros y áreas en función de la variación de diferentes dimensiones.",
-    "Análisis y descripción de distintos modos de representación de relaciones entre dos variables: registro coloquial, tabular y gráfico; y conversión entre estas representaciones para poder interpretar las relaciones.",
+    "Proporcionalidad directa, inversa y situaciones que no lo son.",
+    "Conjeturas sobre la variación de perímetros y áreas.",
+    "Representación de relaciones entre variables en lenguaje coloquial, tablas y gráficos.",
   ],
   "7mo-n1-1": [
-    "Exploración y análisis de regularidades para la producción de fórmulas vinculadas al problema de conteo de colecciones e interpretación y análisis de validez de otras ya elaboradas.",
-    "Exploración y análisis de regularidades sobre la suma de los ángulos interiores de un polígono convexo avanzando desde los triángulos a los polígonos de más lados.",
-    "Formulación y validación de conjeturas acerca de la variación de perímetros y áreas en función de la variación de diferentes dimensiones de figuras regulares, rectángulos y triángulos isósceles (en esta secuencia no se aborda la variación del área).",
+    "Producción y validación de fórmulas para problemas de conteo.",
+    "Suma de los ángulos interiores de polígonos convexos.",
+    "Conjeturas sobre la variación del perímetro en figuras regulares, rectángulos y triángulos isósceles.",
   ],
 };
 
 /* ── Secuencias de las otras áreas ── */
 export const contenidosCienciasSociales4to: ContenidosSecuencia = {
+  descripcion: "Recorrido por la conquista, la fundación y la vida en la Santa Fe colonial.",
   ejes: [
     {
       eje: "Las sociedades en el tiempo. Cambios y continuidades.",
@@ -136,19 +177,18 @@ export const contenidosCienciasSociales4to: ContenidosSecuencia = {
 };
 
 export const contenidosCienciasNaturales5to: ContenidosSecuencia = {
+  descripcion: "La alimentación como hecho cultural y de salud, con experiencias en el laboratorio escolar.",
   ejes: [
     {
       eje: "Los seres vivos: unidad, diversidad, interacciones y cambios",
       items: [
-        "Alimentación humana. Alimentación y cultura. Distinción entre comida, alimento y nutriente. Guías alimentarias para la población argentina. Seguridad alimentaria.",
-        "La salud como construcción social en el contexto actual. Acciones de promoción y prevención de la salud.",
-        "El laboratorio escolar de Ciencias Naturales: uso de instrumental bajo supervisión guiada: vaso de precipitados, frascos, cuchara, pinza.",
+        "Alimentación y cultura: comida, alimento y nutriente.",
+        "Guías alimentarias para la población argentina y seguridad alimentaria.",
+        "La salud como construcción social: promoción y prevención.",
+        "Uso de instrumental en el laboratorio escolar.",
       ],
     },
-    {
-      eje: "Materiales: composición, propiedades y cambios",
-      items: ["Mezclas homogéneas y mezclas heterogéneas."],
-    },
+    { eje: "Materiales: composición, propiedades y cambios", items: ["Mezclas homogéneas y heterogéneas."] },
   ],
 };
 
@@ -156,152 +196,102 @@ const EF_UNO_MISMO = "Prácticas corporales motrices y ludomotrices referidas al
 const EF_CON_OTROS = "Prácticas corporales motrices y ludomotrices en interacción con otras personas";
 
 export const contenidosEducacionFisica1ro: ContenidosSecuencia = {
+  descripcion: "Juegos para conocer el propio cuerpo, ubicarse en el espacio y jugar con otros.",
   ejes: [
     {
       eje: EF_UNO_MISMO,
       items: [
-        "Conciencia del esquema corporal: el cuerpo y sus partes: sentimiento, pensamiento y acción.",
-        "Ubicación del cuerpo en el espacio: nociones topológicas, proyectivas y euclidianas.",
-        "Orientación y organización del tiempo: sucesión y duración.",
-        "Habilidades motoras básicas de carácter polivalente.",
+        "Conciencia del esquema corporal: sentir, pensar y hacer.",
+        "Ubicación del cuerpo en el espacio.",
+        "Orientación y organización del tiempo.",
+        "Habilidades motoras básicas.",
       ],
     },
-    {
-      eje: EF_CON_OTROS,
-      items: ["Juegos simbólicos: con intención socializante (experimentación de roles, situaciones y acuerdos)."],
-    },
+    { eje: EF_CON_OTROS, items: ["Juegos simbólicos con roles, situaciones y acuerdos."] },
   ],
 };
 
 export const contenidosEducacionFisica4to: ContenidosSecuencia = {
+  descripcion: "Juegos reglados y de iniciación deportiva para coordinar, acordar y jugar con otros.",
   ejes: [
     {
       eje: EF_UNO_MISMO,
-      items: [
-        "Habilidades motoras de transición de carácter variable con predominio de acciones coordinativas.",
-        "Capacidades motoras coordinativas y condicionales necesarias para poder jugar.",
-      ],
+      items: ["Habilidades motoras de transición con predominio coordinativo.", "Capacidades coordinativas y condicionales para jugar."],
     },
     {
       eje: EF_CON_OTROS,
-      items: [
-        "Juegos reglados y actividades con intención socializante que requieran acuerdos y modificaciones.",
-        "Juegos motores con carácter polivalente o multilateral de iniciación deportiva y otras prácticas específicas con sentido inclusivo.",
-      ],
+      items: ["Juegos reglados que requieren acuerdos y modificaciones.", "Juegos de iniciación deportiva con sentido inclusivo."],
     },
   ],
 };
 
 export const contenidosArtesVisuales1ro: ContenidosSecuencia = {
+  descripcion: "Explorar formas y espacios del entorno con ojos de artista y crear pequeñas instalaciones.",
   ejes: [
     {
       eje: "Apreciación",
-      items: [
-        "Percepción de entornos cercanos (la escuela, el barrio, la casa) mediante la vista, el tacto, el desplazamiento, el oído y/o el olfato.",
-        "Manifestación de ideas y sensaciones sobre las propias producciones y las de pares.",
-      ],
+      items: ["Percepción del entorno cercano con todos los sentidos.", "Ideas y sensaciones sobre producciones propias y de pares."],
     },
-    {
-      eje: "Artes visuales en contexto",
-      items: [
-        "Las obras de arte en contextos cotidianos. Reconocimiento de pinturas y esculturas en la vía pública, reproducciones de obras en el entorno familiar, producciones infantiles y/o artísticas en la escuela, entre otros.",
-      ],
-    },
+    { eje: "Artes visuales en contexto", items: ["Obras de arte en la vía pública, en casa y en la escuela."] },
     {
       eje: "Producción visual",
       items: [
-        "Características y posibilidades de las formas (grandes, pequeñas, abiertas y cerradas, alargadas, redondeadas y angulosas o rectilíneas). Creación de formas mediante manchas, recortes, trazos y/o estampados.",
-        "Exploración de las relaciones entre las formas y el espacio que las contiene: variaciones en la cantidad, posición y ubicación (juntas, distanciadas, superpuestas, arriba, abajo, etcétera).",
-        "Exploración y resignificación de pequeños y medianos espacios, objetos y elementos naturales, mediante la creación de pequeñas instalaciones. Reconocimiento y uso de espacios abiertos, cerrados, ocupados, vacíos.",
+        "Formas grandes, pequeñas, abiertas y cerradas: manchas, recortes, trazos y estampados.",
+        "Relaciones entre formas y espacio, y creación de pequeñas instalaciones.",
       ],
     },
   ],
 };
 
 export const contenidosMusica5to: ContenidosSecuencia = {
+  descripcion: "El chamamé y las músicas del Litoral: escucha, canto y ejecución corporal.",
   ejes: [
     {
       eje: "Músicas en contexto",
-      items: [
-        "Las músicas de la Región Litoral: el chamamé. Características relevantes de sus poéticas, autorías, instrumentos, estructuras rítmicas y formales y aportes del pueblo guaraní.",
-        "Reconocimiento de las producciones musicales del ritmo del chamamé desde las personas que realizan interpretaciones, versiones y composiciones musicales del folclore argentino.",
-      ],
+      items: ["El chamamé: poéticas, instrumentos, ritmos y aportes del pueblo guaraní.", "Intérpretes y compositores del folclore argentino."],
     },
     {
       eje: "Apreciación",
-      items: [
-        "Escucha de la Leyenda de la Yerba Mate; apreciación y reconocimiento del ritmo de chamamé desde los rasgos birrítmicos 6/8 y 3/4; discriminación e identificación de la conformación instrumental tradicional, aspectos formales y poéticos.",
-        "Apreciación de otras especies musicales del Litoral.",
-      ],
+      items: ["Escucha de la Leyenda de la Yerba Mate y del ritmo birrítmico 6/8 y 3/4.", "Otras especies musicales del Litoral."],
     },
-    {
-      eje: "Producción musical",
-      items: [
-        "Interpretación vocal del chamamé El mate y la luna usando la expresividad de la voz en la ejecución: ajuste tonal en la afinación y atención a dinámicas, entradas y cierres en la producción colectiva.",
-        "Ejecución corporal concertada atendiendo las características propias del chamamé: birritmia 6/8 y 3/4, acentuaciones, forma musical, entre otros.",
-      ],
-    },
+    { eje: "Producción musical", items: ["Interpretación vocal de El mate y la luna.", "Ejecución corporal concertada del chamamé."] },
   ],
 };
 
 /** La misma secuencia (y los mismos contenidos) en los cinco idiomas. */
 export const contenidosLenguasExtranjeras: ContenidosSecuencia = {
+  descripcion: "Proyecto para crear una mascota mundialista inspirada en la fauna de Santa Fe.",
   ejes: [
-    {
-      eje: "Lectura",
-      items: [
-        "Reconocimiento y uso, gradualmente autónomo, de imágenes, íconos y otros paratextos como soporte para la comprensión.",
-        "Lectura de textos en la lengua extranjera o plurilingües con la docencia como posibilidad de aprender, disfrutar, emocionarse, conocer otras culturas y reflexionar sobre la propia (fichas técnicas, adivinanzas, consignas, etc.).",
-        "Reconocimiento de palabras cortas y conocidas en textos breves.",
-      ],
-    },
-    {
-      eje: "Escritura",
-      items: [
-        "Producción de textos en la lengua extranjera o bilingües, colaborativos e individuales (fichas técnicas, perfiles, entre otros).",
-        "Uso de todo el repertorio lingüístico (la lengua extranjera, la lengua de escolarización y otras lenguas conocidas) como medio para resolver tareas y situaciones de la escritura.",
-      ],
-    },
-    {
-      eje: "Oralidad",
-      items: [
-        "Reconocimiento y uso gradual de frases rutinarias simples y vocabulario relacionado al entorno personal, familiar, escolar y comunitario.",
-        "Comprensión de preguntas personales y sobre el entorno físico cercano y formulación de respuestas relevantes breves.",
-      ],
-    },
-    {
-      eje: "Reflexión sobre la lengua que se aprende",
-      items: [
-        "Inicio en el reconocimiento de las características principales de los géneros textuales abordados.",
-        "Inicio en el reconocimiento de las categorías de género y número en sustantivos y pronombres en la lengua extranjera en el marco de enunciados relevantes.",
-        "Inicio en el reconocimiento de palabras similares entre la lengua extranjera y el español en el marco de campos léxicos conocidos.",
-      ],
-    },
-    {
-      eje: "Reflexión intercultural",
-      items: [
-        "Reconocimiento de las diferentes lenguas y variedades del español presentes en la comunidad, la región y el mundo y respeto por la diversidad y las singularidades de las personas.",
-        "Involucramiento progresivo en actividades de observación, comparación, contraste, análisis, interacción, reflexión y descentramiento (ponerse en el lugar del otro) a partir de historias de vida, reales o ficcionales, y descripciones de eventos y procesos culturales de las comunidades (locales y extranjeras).",
-      ],
-    },
+    { eje: "Lectura", items: ["Imágenes, íconos y paratextos como apoyo para comprender.", "Lectura de fichas técnicas, adivinanzas y consignas."] },
+    { eje: "Escritura", items: ["Producción de fichas técnicas y perfiles, en forma colaborativa e individual."] },
+    { eje: "Oralidad", items: ["Frases rutinarias y vocabulario del entorno cercano.", "Preguntas y respuestas breves sobre uno mismo y el entorno."] },
+    { eje: "Reflexión sobre la lengua", items: ["Géneros textuales, género y número, y palabras similares al español."] },
+    { eje: "Reflexión intercultural", items: ["Diversidad de lenguas y variedades del español en la comunidad y el mundo."] },
   ],
 };
 
 /* ── Articulación Primaria-Secundaria («¡Aprender a estudiar!») ── */
 export const contenidosArticulacionEstudiantes: ContenidosSecuencia = {
+  descripcion: "Actividades para aprender a estudiar con autonomía en el pasaje a la secundaria.",
   ejes: [
-    { eje: "Esquemas y mapas conceptuales" },
-    { eje: "Subrayado" },
-    { eje: "Claves para entender el texto" },
-    { eje: "Línea de tiempo" },
+    {
+      eje: "Técnicas de estudio",
+      items: ["Esquemas y mapas conceptuales.", "Subrayado.", "Claves para entender el texto.", "Línea de tiempo."],
+    },
   ],
 };
 
 export const contenidosArticulacionDocentes: ContenidosSecuencia = {
+  descripcion: "Guía para acompañar las actividades de comprensión lectora y técnicas de estudio.",
   ejes: [
-    { eje: "Comenzamos", items: ["Un trabajo metacognitivo que permita anticipar sentidos y reflexionar sobre el propio proceso de lectura."] },
-    { eje: "Comprendemos", items: ["Actividades de comprensión textual graduadas en dificultad (vocabulario, jerarquización, inferencias, intuición lectora)."] },
-    { eje: "¡A escribir!", items: ["Producción de textos breves a partir de lo trabajado, para consolidar la comprensión y ejercitar la expresión escrita."] },
-    { eje: "Técnicas de estudio", items: ["Organización de la información y elaboración de recursos personales de aprendizaje, como mapas conceptuales, esquemas o material gráfico de síntesis."] },
+    {
+      eje: "Comprensión lectora",
+      items: [
+        "Comenzamos: anticipar sentidos y reflexionar sobre la propia lectura.",
+        "Comprendemos: vocabulario, jerarquización, inferencias e intuición lectora.",
+        "¡A escribir!: textos breves para consolidar lo comprendido.",
+        "Técnicas de estudio: mapas conceptuales, esquemas y síntesis gráficas.",
+      ],
+    },
   ],
 };

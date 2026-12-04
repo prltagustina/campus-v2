@@ -185,11 +185,10 @@ function CicloAccordion({
         <RepositoryFileGroup
           files={publishedGrados.flatMap((grado) => grado.files.map((file) => ({ file })))}
           color={color}
-          conPortadas
         />
       ) : (
         publishedGrados.map((grado) => (
-          <RepositoryFileGroup key={grado.id} label={grado.name} files={grado.files.map((file) => ({ file }))} color={color} conPortadas />
+          <RepositoryFileGroup key={grado.id} label={grado.name} files={grado.files.map((file) => ({ file }))} color={color} />
         ))
       )}
     </RepositoryAccordionGroup>
@@ -231,7 +230,7 @@ function SubgrupoAccordion({
       onToggle={onToggle}
       contextoFijo={categoria}
     >
-      <RepositoryFileGroup files={subgrupo.files.map((file) => ({ file }))} color={color} conPortadas />
+      <RepositoryFileGroup files={subgrupo.files.map((file) => ({ file }))} color={color} />
     </RepositoryAccordionGroup>
   );
 }
@@ -336,7 +335,7 @@ function CategoriaAccordion({
             />
           ))
       ) : categoria.files && categoria.files.length > 0 ? (
-        <RepositoryFileGroup files={categoria.files.map((file) => ({ file }))} color={color} conPortadas />
+        <RepositoryFileGroup files={categoria.files.map((file) => ({ file }))} color={color} />
       ) : null}
     </RepositoryAccordionGroup>
   );
@@ -419,7 +418,7 @@ function LenguasExtranjerasRepository({ area }: { area: Area }) {
             open={categoriaAbierta === "secuencias"}
             onToggle={() => toggleCategory("secuencias")}
           >
-            <RepositoryFileGroup files={secuencias.map((item) => ({ file: item }))} color={area.color} conPortadas />
+            <RepositoryFileGroup files={secuencias.map((item) => ({ file: item }))} color={area.color} />
           </RepositoryAccordionGroup>
           <RepositoryAccordionGroup
             id={`${idiomaSeleccionado}-normativa`}
