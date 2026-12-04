@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bookmark, Download, ExternalLink, Eye, FileText } from "lucide-react";
+import { Bookmark, Download, ExternalLink, Eye, FileText, Minus, Plus } from "lucide-react";
 import { SolidAreaArrow } from "@/components/v3/area-nav-link";
 import { ShareResourceButton } from "@/components/v3/share-resource-button";
 import { TarjetasPortada } from "@/components/v3/tarjetas-portada";
 import type { ItinerarioFile } from "@/lib/itinerarios-data";
-import { colorTextoArea } from "@/lib/color-texto";
+import { colorSobreArea, colorTextoArea } from "@/lib/color-texto";
+import { bajadaSecuencia } from "@/lib/contenidos-secuencias";
 
 /**
  * Piezas presentacionales compartidas por los repositorios de materiales
@@ -36,6 +37,112 @@ export function RepositoryMaterialRow({
     .join(" · ");
   const Icono = abrir ? Bookmark : FileText;
   const IconoAccion = ver ? Eye : abrir ? ExternalLink : Download;
+  // Secuencias con contenidos (mockup de Cami, 2026-12-04): el título es el
+  // de la secuencia (sin comillas), la bajada son sus ejes y una breve
+  // descripción, y «Ver más contenidos» despliega acá mismo (no popup) la
+  // portada con cada eje y sus contenidos.
+  const contenidos = file.contenidos;
+  const titulo = (contenidos?.secuencia ?? file.nombre).replace(/["“”]/g, "");
+  const bajada = contenidos ? bajadaSecuencia(contenidos) : file.descripcion;
+  const [abierto, setAbierto] = useState(false);
+  const panelId = `contenidos-${file.url.replace(/[^a-z0-9]/gi, "").slice(-24)}`;
+  const estiloArea = {
+    ["--area" as string]: color,
+    ["--area-texto" as string]: colorTextoArea(color),
+    ["--area-sobre" as string]: colorSobreArea(color),
+  };
+
+  const texto = (
+    <a
+      href={file.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      download={ver || abrir ? undefined : true}
+      aria-label={`${accionLabel} ${titulo}`}
+      className="flex min-w-0 items-start gap-3"
+    >
+      <Icono className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        {label ? (
+          <span className="block text-[9px] font-bold uppercase leading-none tracking-[.15em] sm:text-[10px]" style={{ color: colorTextoArea(color) }}>
+            {label}
+          </span>
+        ) : null}
+        <span className={`block text-[15px] font-medium leading-snug text-[#494963] text-pretty sm:text-[17px] ${label ? "mt-1.5" : ""}`}>{titulo}</span>
+        {bajada ? (
+          <span className={`mt-1 block text-sm font-medium leading-relaxed text-pretty ${contenidos ? "text-[#494963]/80" : "text-[#494963]/60"}`}>{bajada}</span>
+        ) : null}
+        {meta ? <span className="mt-1 block text-xs text-[#494963]/42 sm:text-sm">{meta}</span> : null}
+      </span>
+    </a>
+  );
+
+  if (contenidos) {
+    return (
+      // Se mide la fila y no la pantalla (@container): en tablet y escritorio
+      // chico el repositorio es angosto. Con lugar, Descargar y Compartir a
+      // la derecha del título (mockup); si no, debajo del texto, alineados
+      // con él. Descargar con su texto, en el color del área (el mismo botón
+      // de las tarjetas con portada), y Compartir en su círculo.
+      <article className="@container/fila min-w-0 px-4 py-4 transition-colors hover:bg-[#494963]/[.025] sm:px-7 sm:py-5" style={estiloArea}>
+        <div className="grid grid-cols-1 gap-3 @min-[520px]/fila:grid-cols-[minmax(0,1fr)_auto] @min-[520px]/fila:items-start @min-[520px]/fila:gap-6">
+          {texto}
+          <div className="flex items-center gap-2 pl-7 @min-[520px]/fila:pl-0">
+            <a
+              href={file.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              download={ver || abrir ? undefined : true}
+              aria-label={`${accionLabel} ${titulo}`}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[9px] border border-[color-mix(in_srgb,var(--area)_25%,transparent)] bg-white px-3.5 text-sm font-semibold text-[var(--area-texto)] transition-colors duration-150 hover:border-[var(--area)] hover:bg-[var(--area)] hover:text-[var(--area-sobre)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
+            >
+              <IconoAccion className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {accionLabel}
+            </a>
+            <ShareResourceButton title={titulo} url={file.url} />
+          </div>
+        </div>
+
+        <div className="pl-7">
+          <button
+            type="button"
+            onClick={() => setAbierto((v) => !v)}
+            aria-expanded={abierto}
+            aria-controls={panelId}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-[9px] py-1 text-sm font-semibold text-[var(--area-texto)] transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
+          >
+            {abierto ? <Minus className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" /> : <Plus className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />}
+            {abierto ? "Ver menos contenidos" : "Ver más contenidos"}
+          </button>
+          {abierto ? (
+            // La portada y, al lado, cada eje (mayúsculas, color del área) con
+            // sus contenidos en viñetas. Si la fila es angosta, la portada
+            // arriba.
+            <div id={panelId} className="mt-4 flex flex-col gap-4 pb-1 @min-[520px]/fila:flex-row @min-[520px]/fila:gap-6">
+              {file.portada ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={file.portada} alt="" className="aspect-[212/300] w-24 shrink-0 rounded-[4px] object-cover shadow-[0_8px_20px_rgba(20,20,35,.16)] @min-[520px]/fila:w-[132px]" />
+              ) : null}
+              <div className="min-w-0 space-y-4">
+                {contenidos.ejes.map(({ eje, items }) => (
+                  <section key={eje}>
+                    <h5 className="text-sm font-bold uppercase leading-snug tracking-[.02em] text-[var(--area-texto)]">{eje}</h5>
+                    {items?.length ? (
+                      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-snug text-[#494963]/[.86] marker:text-[var(--area)]">
+                        {items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </section>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </article>
+    );
+  }
 
   return (
     // grid-cols-[minmax(0,1fr)_auto] items-center ya desde mobile (antes
@@ -46,40 +153,9 @@ export function RepositoryMaterialRow({
     // acciones al costado del texto desde mobile.
     <article
       className="group/material grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors hover:bg-[#494963]/[.025] sm:gap-5 sm:px-7 sm:py-5"
-      style={{ ["--area" as string]: color, ["--area-texto" as string]: colorTextoArea(color) }}
+      style={estiloArea}
     >
-      <a
-        href={file.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        download={ver || abrir ? undefined : true}
-        aria-label={`${accionLabel} ${file.nombre}`}
-        className="flex min-w-0 items-start gap-3"
-      >
-        <Icono className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} aria-hidden="true" />
-
-        <span className="min-w-0 flex-1">
-          {label ? (
-            <span
-              className="block text-[9px] font-bold uppercase leading-none tracking-[.15em] sm:text-[10px]"
-              style={{ color: colorTextoArea(color) }}
-            >
-              {label}
-            </span>
-          ) : null}
-          <span
-            className={`block text-[15px] font-medium leading-snug text-[#494963] text-pretty sm:text-[17px] ${label ? "mt-1.5" : ""}`}
-          >
-            {file.nombre}
-          </span>
-          {file.descripcion ? (
-            <span className="mt-1 block text-sm font-medium leading-relaxed text-[#494963]/60 text-pretty">
-              {file.descripcion}
-            </span>
-          ) : null}
-          {meta ? <span className="mt-1 block text-xs text-[#494963]/42 sm:text-sm">{meta}</span> : null}
-        </span>
-      </a>
+      {texto}
 
       {/* Acciones al costado del texto ya desde mobile (ver grid del
          article). El botón de Descargar mantiene el ícono + fondo gris de
@@ -91,13 +167,13 @@ export function RepositoryMaterialRow({
           target="_blank"
           rel="noopener noreferrer"
           download={ver || abrir ? undefined : true}
-          aria-label={`${accionLabel} ${file.nombre}`}
+          aria-label={`${accionLabel} ${titulo}`}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#494963]/[.06] text-[var(--area-texto)] transition-colors hover:bg-[#494963]/[.12] hover:text-[#494963] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963] xl:w-auto xl:rounded-none xl:bg-transparent xl:px-2 xl:hover:bg-transparent"
         >
           <IconoAccion className="h-4 w-4 shrink-0" />
           <span className="hidden text-xs font-semibold xl:inline xl:text-sm">{accionLabel}</span>
         </a>
-        <ShareResourceButton title={file.nombre} url={file.url} />
+        <ShareResourceButton title={titulo} url={file.url} />
       </div>
     </article>
   );
@@ -174,21 +250,23 @@ export function RepositoryFileGroup({
     // contenido abajo, ancho completo) hasta que hay espacio real de sobra.
     // data-grado: la barra fija del ciclo lo usa para mostrar en qué grado
     // se está al bajar ("Docencia / Primer ciclo / 2do Grado").
-    // El grado va arriba de sus materiales y no en una columna al costado
-    // (pedido de Agus, 2026-11-25): las tarjetas ocupan todo el ancho y las
-    // portadas se ven más grandes. px-4/sm:px-7: mismo inset que "Docencia"
-    // y "Primer ciclo" arriba, para que el grado quede alineado con ellos.
-    <section data-grado={label} className="border-b border-b-[#494963]/[.07] last:border-b-0">
-      <header className="px-4 pt-5 sm:px-7 sm:pt-6">
-        <h3 className="font-display text-base font-semibold text-[#494963] sm:text-lg">{label}</h3>
-      </header>
-      {tapas ? (
-        <div className="min-w-0">
-          <MaterialesConTapa files={files} color={color} nivelTitulo="h4" />
-        </div>
-      ) : (
-        <div className="mt-4 divide-y divide-[#494963]/[.07] border-t border-[#494963]/[.07]">{filas}</div>
-      )}
+    // El grado en su columna a la izquierda y los materiales en lista a la
+    // derecha, como el mockup de Cami (2026-12-04). Se mide el repositorio
+    // (@container) y no la pantalla: en tablet y escritorio chico es
+    // angosto, y ahí el grado va arriba de sus materiales.
+    <section data-grado={label} className="@container/grado border-b border-b-[#494963]/[.07] last:border-b-0">
+      <div className="grid @min-[640px]/grado:grid-cols-[9rem_minmax(0,1fr)]">
+        <header className="px-4 pt-4 sm:px-7 @min-[640px]/grado:py-5">
+          <h3 className="font-display text-base font-semibold text-[#494963]">{label}</h3>
+        </header>
+        {tapas ? (
+          <div className="min-w-0 @min-[640px]/grado:border-l @min-[640px]/grado:border-[#494963]/[.07]">
+            <MaterialesConTapa files={files} color={color} nivelTitulo="h4" />
+          </div>
+        ) : (
+          <div className="divide-y divide-[#494963]/[.07] @min-[640px]/grado:border-l @min-[640px]/grado:border-[#494963]/[.07]">{filas}</div>
+        )}
+      </div>
     </section>
   );
 }
