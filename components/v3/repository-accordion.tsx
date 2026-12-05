@@ -82,8 +82,8 @@ export function RepositoryMaterialRow({
       // Se mide la fila y no la pantalla (@container): en tablet y escritorio
       // chico el repositorio es angosto. Con lugar, Descargar y Compartir a
       // la derecha del título (mockup); si no, debajo del texto, alineados
-      // con él. Descargar con su texto, en el color del área (el mismo botón
-      // de las tarjetas con portada), y Compartir en su círculo.
+      // con él. Descargar relleno del color del área, con su texto (blanco,
+      // o el tono oscuro del área en las claras), y Compartir en su círculo.
       <article className="@container/fila min-w-0 px-4 py-4 transition-colors hover:bg-[#494963]/[.025] sm:px-7 sm:py-5" style={estiloArea}>
         <div className="grid grid-cols-1 gap-3 @min-[520px]/fila:grid-cols-[minmax(0,1fr)_auto] @min-[520px]/fila:items-start @min-[520px]/fila:gap-6">
           {texto}
@@ -94,7 +94,7 @@ export function RepositoryMaterialRow({
               rel="noopener noreferrer"
               download={ver || abrir ? undefined : true}
               aria-label={`${accionLabel} ${titulo}`}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[9px] border border-[color-mix(in_srgb,var(--area)_25%,transparent)] bg-white px-3.5 text-sm font-semibold text-[var(--area-texto)] transition-colors duration-150 hover:border-[var(--area)] hover:bg-[var(--area)] hover:text-[var(--area-sobre)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[9px] bg-[var(--area)] px-4 text-sm font-semibold text-[var(--area-sobre)] transition-[filter] duration-150 hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
             >
               <IconoAccion className="h-4 w-4 shrink-0" aria-hidden="true" />
               {accionLabel}
