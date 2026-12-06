@@ -45,6 +45,14 @@ export function RepositoryMaterialRow({
   const titulo = (contenidos?.secuencia ?? file.nombre).replace(/["“”]/g, "");
   const bajada = contenidos ? bajadaSecuencia(contenidos) : file.descripcion;
   const [abierto, setAbierto] = useState(false);
+  const filaRef = useRef<HTMLElement>(null);
+  const desplegar = () => {
+    const abrir = !abierto;
+    setAbierto(abrir);
+    // Al abrir, si la portada y los contenidos quedan abajo de la pantalla,
+    // la fila se trae a la vista (sin saltar si ya se ven).
+    if (abrir) requestAnimationFrame(() => requestAnimationFrame(() => filaRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })));
+  };
   const panelId = `contenidos-${file.url.replace(/[^a-z0-9]/gi, "").slice(-24)}`;
   const estiloArea = {
     ["--area" as string]: color,
@@ -59,7 +67,9 @@ export function RepositoryMaterialRow({
       rel="noopener noreferrer"
       download={ver || abrir ? undefined : true}
       aria-label={`${accionLabel} ${titulo}`}
-      className="flex min-w-0 items-start gap-3"
+      // max-w-[30rem]: en pantallas anchas el título y la bajada no se
+      // estiran de punta a punta (pedido de Agus, 2026-12-05).
+      className="flex min-w-0 max-w-[30rem] items-start gap-3"
     >
       <Icono className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} aria-hidden="true" />
       <span className="min-w-0 flex-1">
@@ -81,10 +91,10 @@ export function RepositoryMaterialRow({
     return (
       // Se mide la fila y no la pantalla (@container): en tablet y escritorio
       // chico el repositorio es angosto. Con lugar, Descargar y Compartir a
-      // la derecha del título (mockup); si no, debajo del texto, alineados
-      // con él. Descargar relleno del color del área, con su texto (blanco,
+      // la derecha, al borde de la fila (mockup); el texto, en su columna
+      // de 30rem. Si no hay lugar, debajo del texto, alineados con él. Descargar relleno del color del área, con su texto (blanco,
       // o el tono oscuro del área en las claras), y Compartir en su círculo.
-      <article className="@container/fila min-w-0 px-4 py-4 transition-colors hover:bg-[#494963]/[.025] sm:px-7 sm:py-5" style={estiloArea}>
+      <article ref={filaRef} className="@container/fila min-w-0 px-4 py-4 transition-colors hover:bg-[#494963]/[.025] sm:px-7 sm:py-5" style={estiloArea}>
         <div className="grid grid-cols-1 gap-3 @min-[520px]/fila:grid-cols-[minmax(0,1fr)_auto] @min-[520px]/fila:items-start @min-[520px]/fila:gap-6">
           {texto}
           <div className="flex items-center gap-2 pl-7 @min-[520px]/fila:pl-0">
@@ -104,38 +114,44 @@ export function RepositoryMaterialRow({
         </div>
 
         <div className="pl-7">
+          {/* Texto con + / −, sin caja (pedido de Agus: menos contenedores). */}
           <button
             type="button"
-            onClick={() => setAbierto((v) => !v)}
+            onClick={desplegar}
             aria-expanded={abierto}
             aria-controls={panelId}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-[9px] py-1 text-sm font-semibold text-[var(--area-texto)] transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-[6px] py-1 text-[13px] font-semibold text-[var(--area-texto)] transition-opacity duration-150 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#494963]"
           >
-            {abierto ? <Minus className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" /> : <Plus className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />}
+            {abierto ? <Minus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" /> : <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />}
             {abierto ? "Ver menos contenidos" : "Ver más contenidos"}
           </button>
           {abierto ? (
-            // La portada y, al lado, cada eje (mayúsculas, color del área) con
-            // sus contenidos en viñetas. Si la fila es angosta, la portada
-            // arriba.
-            <div id={panelId} className="mt-4 flex flex-col gap-4 pb-1 @min-[520px]/fila:flex-row @min-[520px]/fila:gap-6">
-              {file.portada ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={file.portada} alt="" className="aspect-[212/300] w-24 shrink-0 rounded-[4px] object-cover shadow-[0_8px_20px_rgba(20,20,35,.16)] @min-[520px]/fila:w-[132px]" />
-              ) : null}
-              <div className="min-w-0 space-y-4">
-                {contenidos.ejes.map(({ eje, items }) => (
-                  <section key={eje}>
-                    <h5 className="text-sm font-bold uppercase leading-snug tracking-[.02em] text-[var(--area-texto)]">{eje}</h5>
-                    {items?.length ? (
-                      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-snug text-[#494963]/[.86] marker:text-[var(--area)]">
-                        {items.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </section>
-                ))}
+            // Sin caja (menos contenedores): la portada arriba a la izquierda
+            // y, al lado, cada eje con sus contenidos. Si la fila es angosta,
+            // la portada arriba.
+            <div id={panelId} className="mt-4 pb-1">
+              <div className="flex flex-col gap-4 @min-[520px]/fila:flex-row @min-[520px]/fila:items-start @min-[520px]/fila:gap-6">
+                {file.portada ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={file.portada} alt="" className="aspect-[212/300] w-24 shrink-0 rounded-[4px] object-cover shadow-[0_6px_16px_rgba(20,20,35,.14)] @min-[520px]/fila:w-[120px]" />
+                ) : null}
+                {/* Como el mockup de Cami: el eje en mayúsculas y negrita, en el
+                   color del área, y sus contenidos con viñetas, en tinta, sin
+                   cajas ni filetes. */}
+                <div className="min-w-0 max-w-[34rem] flex-1 space-y-4">
+                  {contenidos.ejes.map(({ eje, items }) => (
+                    <section key={eje}>
+                      <h5 className="text-sm font-bold uppercase leading-snug text-[var(--area-texto)]">{eje}</h5>
+                      {items?.length ? (
+                        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#494963]/[.86] marker:text-[#494963]/60">
+                          {items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </section>
+                  ))}
+                </div>
               </div>
             </div>
           ) : null}
@@ -405,10 +421,19 @@ export function RepositoryAccordionGroup({
 
   // Cerrar desde la barra fija: al plegarse, el grupo quedaría arriba, fuera
   // de la vista; se lo vuelve a mostrar para no perder el lugar.
+  // Al desplegar (categoría, ciclo o subgrupo), el grupo se lleva arriba de
+  // la vista, para que su contenido no quede abajo, fuera de pantalla
+  // (pedido de Agus, 2026-12-05). Doble rAF: primero se cierra el que estaba
+  // abierto (uno a la vez) y recién después se mide dónde quedó este.
   const alternar = () => {
     const estabaPegada = pegada;
+    const abriendo = !isOpen;
     onToggle?.();
-    if (estabaPegada) requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "nearest" }));
+    if (abriendo) {
+      requestAnimationFrame(() => requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })));
+    } else if (estabaPegada) {
+      requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "nearest" }));
+    }
   };
 
   return (
