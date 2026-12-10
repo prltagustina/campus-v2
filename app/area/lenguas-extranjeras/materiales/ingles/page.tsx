@@ -46,7 +46,9 @@ const pdfUrls = {
   teachersGuide: "https://drive.google.com/uc?export=download&id=10iFhPHeI6d1mZGOTvYM0NoxCx0UwLxTl",
 };
 
-/* Portadas publicadas en la página oficial de English Funzine. */
+/* Portadas publicadas en la página oficial de English Funzine. Se cargan
+   directo del WordPress (unoptimized, como los logos del encabezado): el
+   optimizador de imágenes de Vercel no llega a ese servidor y devolvía 502. */
 const coverImages = {
   magazine: {
     src: "https://campuseducativo.santafe.edu.ar/wp-content/uploads/sites/3/2026/05/fun-zine-1.jpg",
@@ -496,7 +498,7 @@ function MaterialCard({
           alt={cover.alt}
           width={cover.width}
           height={cover.height}
-          sizes="(max-width: 639px) calc(100vw - 4rem), 506px"
+          unoptimized
           className="h-[436px] w-auto max-w-full border-[10px] border-[#EBEDEC] object-contain sm:h-[640px] lg:h-[800px]"
         />
       </div>
