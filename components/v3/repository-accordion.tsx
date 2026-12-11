@@ -139,9 +139,11 @@ export function RepositoryMaterialRow({
                    color del área, y sus contenidos con viñetas, en tinta, sin
                    cajas ni filetes. */}
                 <div className="min-w-0 max-w-[34rem] flex-1 space-y-4">
-                  {contenidos.ejes.map(({ eje, items }) => (
+                  {contenidos.ejes.map(({ eje, subeje, items }) => (
                     <section key={eje}>
                       <h5 className="text-sm font-bold uppercase leading-snug text-[var(--area-texto)]">{eje}</h5>
+                      {/* Sub-eje en itálica debajo del eje, como en las portadas. */}
+                      {subeje ? <p className="mt-0.5 text-sm italic leading-snug text-[#494963]/[.86]">{subeje}</p> : null}
                       {items?.length ? (
                         <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#494963]/[.86] marker:text-[#494963]/60">
                           {items.map((item) => (

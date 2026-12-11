@@ -103,9 +103,10 @@ export function ContenidosPortada({
     <div className="pt-4">
       <p className="text-[10px] font-bold uppercase leading-none tracking-[.15em] text-[#494963]/55">Contenidos</p>
       <div className="mt-3 divide-y divide-[#494963]/[.1]">
-        {contenidos.ejes.map(({ eje, items }) => (
+        {contenidos.ejes.map(({ eje, subeje, items }) => (
           <section key={eje} className="py-4 first:pt-0 last:pb-0">
             <h4 className="text-[15px] font-bold uppercase leading-snug tracking-[.02em] text-[var(--accion-texto)]">{eje}</h4>
+            {subeje ? <p className="mt-1 text-sm italic leading-snug text-[#494963]/[.86]">{subeje}</p> : null}
             {items?.length ? (
               <ul className="mt-3 space-y-2.5">
                 {items.map((item) => (

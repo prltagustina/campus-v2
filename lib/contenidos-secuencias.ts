@@ -12,6 +12,8 @@
 
 export interface EjeContenidos {
   eje: string;
+  /** Sub-eje, cuando la secuencia lo tiene (Matemática). */
+  subeje?: string;
   items?: string[];
 }
 
