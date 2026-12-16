@@ -230,7 +230,9 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
            (que de otro modo incluye los StepperDots de abajo). md:px-10:
            margen propio para las flechas, afuera del contenido del paso
            (antes se superponían al numeral/texto). */}
-        <div className="relative md:px-10">
+        {/* max-md:px-7: en mobile las flechas flotan a los costados del
+           paso, que es todo texto - ese margen evita que lo tapen. */}
+        <div className="relative max-md:px-7 md:px-10">
           <CarouselContent className="mt-5 sm:mt-7">
             {steps.map((step, index) => (
               <CarouselItem key={index} className="basis-full">

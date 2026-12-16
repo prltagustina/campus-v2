@@ -75,14 +75,20 @@ export function FormacionesSection({
             <h2 className="font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">Formaciones docentes</h2>
             <p className="mt-2 text-sm sm:text-base lg:text-lg text-[#494963]/50">Cursos y trayectos de formación vinculados con {contextName}.</p>
           </div>
-          <CarouselArrows variant="inline" />
+          <CarouselArrows variant="inline" displayClassName="hidden md:flex" />
         </header>
         {/* El padding va en un wrapper afuera del Carousel (no en su propio
            className): ponerlo en el div raíz del carousel achicaba el
            viewport interno (el que tiene overflow-hidden) y recortaba la
            última tarjeta. md:pl-0: las tarjetas tienen que arrancar al ras
            del borde (como el botón "Docencia" de Itinerarios). */}
-        <div className="pl-4 md:pl-0">{cards}</div>
+        {/* Mobile: Anterior/Siguiente flotando sobre las tarjetas, como en
+           el resto de los carruseles (la fila va de borde a borde de la
+           pantalla, por eso left-2.5/right-2.5). */}
+        <div className="relative pl-4 md:pl-0">
+          {cards}
+          <CarouselArrows soloMobile topClassName="top-[45%]" mobileLeftClassName="left-2.5" mobileRightClassName="right-2.5" />
+        </div>
       </Carousel>
     ) : (
       <header className="mb-6 max-w-2xl px-4 md:px-0 md:pr-24 md:mb-8">

@@ -777,7 +777,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : null}
           {children}
           {hasSecondary && areasOpen ? <AreaFloatingPager pathname={pathname} /> : null}
-          <InstitutionalFooter conBarraMovil={mobileItems.length > 0} />
+          {/* Mismo ancho que las secciones de cada página (escritorio): en
+             Inicio y las áreas, el marco de 14 px de las tarjetas; en los
+             programas, su columna centrada; en Familias / Equipos / EIB, el
+             ancho completo, como sus bloques. Sin margen inferior: termina a
+             la misma altura que el borde inferior de la botonera. */}
+          <InstitutionalFooter
+            conBarraMovil={mobileItems.length > 0}
+            className={
+              esPlan || programa === "portada"
+                ? "md:mx-auto md:max-w-[56rem] md:rounded-2xl"
+                : areasOpen || isHome
+                  ? "md:mx-[14px] md:rounded-2xl"
+                  : ""
+            }
+          />
         </main>
         </div>
       </div>

@@ -72,9 +72,12 @@ export default function HomePage() {
           compact
         />
       </div>
-      <div id="rueda" className="sticky top-0 z-30 bg-[#F1F1F4] max-md:shadow-[inset_0_14px_24px_-6px_rgba(35,35,55,0.72)] md:bg-transparent"><CurricularWheel /></div>
-      <div id="historia" className="v3-section relative z-40 !border-0 !px-0 !pb-0 !pt-0 max-md:!border-0 max-md:!pt-8 max-md:[box-shadow:none] bg-[#F3F3F5] md:!px-[14px] md:!pb-[14px] md:bg-transparent">
-        <div className="w-full overflow-hidden rounded-none border-0 bg-[#F3F3F5] md:rounded-2xl"><TimelineSection /></div>
+      <div id="rueda" className="sticky top-0 z-30 bg-[#E5E5EA] max-md:shadow-[inset_0_14px_24px_-6px_rgba(35,35,55,0.72)] md:bg-transparent"><CurricularWheel /></div>
+      <div id="historia" className="v3-section relative z-40 !border-0 !px-0 !pb-0 !pt-0 max-md:!border-0 max-md:!pt-8 max-md:[box-shadow:none] bg-white md:!px-[14px] md:!pb-[14px] md:bg-transparent">
+        {/* Fondos alternados para que el apilado se distinga: rueda #E5E5EA,
+           historia blanca y footer gris (antes rueda #F1F1F4 e historia
+           #F3F3F5, casi iguales entre sí y al footer). */}
+        <div className="w-full overflow-hidden rounded-none border-0 bg-white md:rounded-2xl"><TimelineSection /></div>
       </div>
     </div>
   );
