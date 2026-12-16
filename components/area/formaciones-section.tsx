@@ -31,7 +31,7 @@ export function FormacionesSection({
     // plano contra el borde del carrusel (el viewport con overflow-hidden
     // recortaba justo ahí). md:-ml-1 compensa el padding para que la
     // primera tarjeta arranque en el mismo lugar de siempre (al ras).
-    <CarouselContent className="items-stretch pb-3 pr-2 md:pr-0" viewportClassName="md:-ml-1 md:px-1">
+    <CarouselContent className="items-stretch pb-3 pr-2 md:pr-0" viewportClassName="-mb-3 md:-ml-1 md:px-1">
       {items.map((item) => <CarouselItem key={item.id} className="basis-[88%] sm:basis-1/2 xl:basis-1/3">
         {/* shadow chica (mismo criterio que los chips de EIB/Familias/Marco
            General, ResourceRow), no la sombra grande que traía antes: esas

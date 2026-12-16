@@ -29,7 +29,7 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
   };
 
   return (
-    <section className="v3-section !p-0 md:!pb-[14px] md:!pl-[14px] md:!pr-[14px] md:!pt-0">
+    <section className="v3-section !p-0 md:!pb-0 md:!pl-[14px] md:!pr-[14px] md:!pt-0">
       {/* mx-auto max-w-4xl adentro (ver más abajo): en pantallas muy anchas
          (el aside/rail son angostos, la tarjeta ocupa casi todo el ancho)
          portada+texto quedaban pegados a la izquierda con un montón de
