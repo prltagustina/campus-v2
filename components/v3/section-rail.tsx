@@ -36,10 +36,14 @@ interface SectionTabsProps {
    * compartirla o recargar en ella. Apagado por defecto: Familias, Equipos
    * y EIB siguen igual. Lo usan las secciones de Modo Secundaria. */
   hashSync?: boolean;
+  /** Relleno lateral de la tira de tabs. Por defecto el de siempre; Marco
+   * General lo agranda en celular (40px) para que las pestañas de área
+   * anterior/siguiente no tapen los botones. */
+  tiraClassName?: string;
 }
 
 /** Selector editorial estable para páginas con varias colecciones de contenido. */
-export function SectionTabs({ title = "Secciones", items, children, keepVisitedPanels = false, scrollToTopOnChange = true, align = "center", color = "#494963", hashSync = false }: SectionTabsProps) {
+export function SectionTabs({ title = "Secciones", items, children, keepVisitedPanels = false, scrollToTopOnChange = true, align = "center", color = "#494963", hashSync = false, tiraClassName = "px-4 sm:px-6" }: SectionTabsProps) {
   const panels = Children.toArray(children);
   const [activeIndex, setActiveIndex] = useState(0);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
@@ -145,7 +149,7 @@ export function SectionTabs({ title = "Secciones", items, children, keepVisitedP
          arriba y abajo, ya que cada panel ahora solo trae su pb propio, no
          su pt. Más grande que antes: el título del panel (p. ej. "Marco
          normativo") quedaba muy pegado a los tabs. */}
-      <div className="shrink-0 bg-[#F7F7F9] px-4 py-6 sm:px-6 md:py-8">
+      <div className={`shrink-0 bg-[#F7F7F9] py-6 md:py-8 ${tiraClassName}`}>
         <div className={`max-w-4xl ${align === "center" ? "mx-auto" : ""}`}>
           <span className="sr-only">{title}</span>
           {/* w-full en todos los anchos (antes md:w-fit, se achicaba al

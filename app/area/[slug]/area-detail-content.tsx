@@ -90,10 +90,10 @@ function MarcoGeneralContent() {
              superior de SectionTabs (mismo que separa la cabecera de
              Familias/Docentes/EIB de sus tabs) — sumar los dos quedaba con
              el doble de aire de la cuenta. */}
-          <div className="px-4 pt-5 sm:px-6 md:pt-8 lg:pt-10">
+          <div className="px-10 pt-5 md:px-6 md:pt-8 lg:pt-10">
             <header className="max-w-2xl"><h2 className="font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">Documentos y formaciones</h2><p className="mt-2 text-sm sm:text-base lg:text-lg text-[#494963]/50">Materiales institucionales y propuestas para acompañar la implementación.</p></header>
           </div>
-          <SectionTabs title="Recursos del Marco General" items={[{ id: "documentos", label: "Documentos" }, { id: "formaciones", label: "Formaciones" }]} keepVisitedPanels scrollToTopOnChange={false} align="left" color={MARCO_GENERAL_COLOR}>
+          <SectionTabs title="Recursos del Marco General" items={[{ id: "documentos", label: "Documentos" }, { id: "formaciones", label: "Formaciones" }]} keepVisitedPanels scrollToTopOnChange={false} align="left" color={MARCO_GENERAL_COLOR} tiraClassName="px-10 md:px-6">
             {/* ResourceRow (mismo componente que Familias/Docentes/EIB), con
                el color del Marco General — mismo tratamiento que las filas
                de Itinerarios/repositorios de área (RepositoryMaterialRow):
@@ -109,7 +109,7 @@ function MarcoGeneralContent() {
                Familias/Docentes/EIB): acá el título y los tabs de arriba
                están pegados a la izquierda, no centrados — con mx-auto los
                chips quedaban corridos respecto de ellos en pantallas anchas. */}
-            <div className="px-4 pb-5 sm:px-6 md:pb-8 lg:pb-10">
+            <div className="px-10 pb-5 md:px-6 md:pb-8 lg:pb-10">
               <div className="max-w-4xl space-y-2">
                 {marcoDocuments.map(([title, href]) => (
                   // "Presentación para supervisores": ícono de play, no de
@@ -128,7 +128,7 @@ function MarcoGeneralContent() {
                 ))}
               </div>
             </div>
-            <div className="px-4 pb-5 sm:px-6 md:pb-8 lg:pb-10">
+            <div className="px-10 pb-5 md:px-6 md:pb-8 lg:pb-10">
               <div className="max-w-4xl space-y-2">
                 {marcoTrainings.map(([title, href]) => (
                   // Bookmark: mismo ícono que distingue "formaciones" de un
@@ -141,7 +141,7 @@ function MarcoGeneralContent() {
           </SectionTabs>
         </div>
       </section>
-      <section id="ejes" className="v3-section !px-0 !pb-0 !pt-5 bg-[#F5F5F7] md:!px-[14px] md:!pb-[14px] md:!pt-6 md:bg-transparent"><div className="rounded-none bg-[#F5F5F7] px-4 py-5 sm:px-7 md:rounded-2xl md:py-8 lg:py-10">
+      <section id="ejes" className="v3-section !px-0 !pb-0 !pt-5 bg-[#F5F5F7] md:!px-[14px] md:!pb-[14px] md:!pt-6 md:bg-transparent"><div className="rounded-none bg-[#F5F5F7] px-10 py-5 md:px-7 md:rounded-2xl md:py-8 lg:py-10">
         <header className="mb-6 max-w-2xl md:mb-8">
           <h2 className="max-w-[20ch] text-balance font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">Aspectos distintivos del Diseño Curricular</h2>
           {/* Antes text-sm/45: menos presencia que la intro equivalente de

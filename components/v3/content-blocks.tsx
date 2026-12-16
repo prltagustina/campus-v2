@@ -45,7 +45,7 @@ export function VideoEmbed({
   );
 }
 
-export function SlideDeckEmbed({ src, title, label = "Presentación institucional", showOpen = true, separated = false, labelClassName = "text-[#494963]/40" }: { src: string; title: string; label?: string; showOpen?: boolean; separated?: boolean; /** Tono del rótulo; Plan de Matemática y Modo Secundaria usan /82 (contraste AA). */ labelClassName?: string }) {
+export function SlideDeckEmbed({ src, title, label, showOpen = true, separated = false, labelClassName = "text-[#494963]/40" }: { src: string; title: string; /** Rótulo chico arriba del visor. Sin rótulo y sin «Abrir», no hay fila de encabezado (Familias y Directivos/docentes, pedido de 2026-12-16). */ label?: string; showOpen?: boolean; separated?: boolean; /** Tono del rótulo; Plan de Matemática y Modo Secundaria usan /82 (contraste AA). */ labelClassName?: string }) {
   const [loaded, setLoaded] = useState(false);
 
   return <div>
@@ -58,10 +58,12 @@ export function SlideDeckEmbed({ src, title, label = "Presentación instituciona
        EIB. La fila mide 40px por el botón: items-start alinea el label con
        los demás encabezados y, sin margen extra, deja el visor en el mismo
        comienzo vertical que el primer chip de los otros paneles. */}
-    <div className="mb-8 flex items-start gap-3 px-1">
-      <p className={`min-w-0 flex-1 truncate text-xs font-bold uppercase tracking-[.1em] ${labelClassName}`}>{label}</p>
-      {showOpen ? <a href={src} target="_blank" rel="noreferrer" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#494963]/[.06] text-[#494963] transition-colors hover:bg-[#494963]/[.12]" aria-label={`Abrir ${title} en una nueva pestaña`}><ExternalLink className="h-4 w-4" /></a> : null}
-    </div>
+    {label || showOpen ? (
+      <div className="mb-8 flex items-start gap-3 px-1">
+        <p className={`min-w-0 flex-1 truncate text-xs font-bold uppercase tracking-[.1em] ${labelClassName}`}>{label}</p>
+        {showOpen ? <a href={src} target="_blank" rel="noreferrer" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#494963]/[.06] text-[#494963] transition-colors hover:bg-[#494963]/[.12]" aria-label={`Abrir ${title} en una nueva pestaña`}><ExternalLink className="h-4 w-4" /></a> : null}
+      </div>
+    ) : null}
     {/* Sin el marco gris (bg-[#E9E9EE] p-1.5/p-2) que envolvía el iframe -
        pedido explícito de sacar ese reborde. xl:aspect-auto + xl:h (no
        md:max-h combinado con aspect-video, como había quedado antes): con
@@ -223,7 +225,11 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
          vez de volver al primero — mismo criterio en todos los carruseles
          del sitio. */}
       <Carousel opts={{ loop: false }}>
-        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] sm:text-3xl lg:text-4xl">{title}</h2>
+        {/* max-md:px-5: en celular el título queda a 40px del borde, como
+           los demás títulos de Marco General, así no lo tapan las pestañas
+           de área anterior/siguiente (el texto del paso ya va a 48px por el
+           margen de las flechas). */}
+        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] max-md:px-5 sm:text-3xl lg:text-4xl">{title}</h2>
         {/* Anterior/Siguiente sobre el propio paso (no arriba, junto al
            título): "relative" acá adentro, no en el <Carousel>, para que se
            centren contra el contenido del paso y no contra todo el bloque
