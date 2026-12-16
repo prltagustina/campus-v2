@@ -372,11 +372,12 @@ function LenguasExtranjerasRepository({ area }: { area: Area }) {
         </p>
       </div>
 
-      {/* Barra de idiomas fija al scrollear, mismo criterio y mismo padding
-         exacto que la barra de lenguajes de Educación Artística. pb-2.5 (no
-         md:pb-8): mismo espacio de abajo que la separación de la botonera
-         de áreas (gap-2.5), en todos los anchos. pt-2.5 en mobile (antes
-         pt-6): mismo valor que el pb. */}
+      {/* Barra de idiomas fija al scrollear, mismo criterio que la barra de
+         lenguajes de Educación Artística. pb-2.5 (no md:pb-8): mismo
+         espacio de abajo que la separación de la botonera de áreas
+         (gap-2.5), en todos los anchos. pt-2.5 en mobile (antes pt-6):
+         mismo valor que el pb. En celular queda el mismo aire arriba (mb-6
+         del encabezado + pt-2.5) que abajo (pb-2.5 + mt-6 del panel). */}
       <div className="sticky top-0 z-30 bg-white px-4 pt-2.5 pb-2.5 md:px-0 md:pt-0">
         <PillTabs
           options={idiomas}
@@ -395,7 +396,7 @@ function LenguasExtranjerasRepository({ area }: { area: Area }) {
         id="idioma-recursos-panel"
         role="tabpanel"
         aria-labelledby={"idioma-tab-" + idiomaSeleccionado}
-        className="mt-7 sm:mt-8"
+        className="mt-6 md:mt-8"
       >
         <div className="px-4 pb-5 md:px-0 sm:pb-6">
           <h4 className="font-display text-2xl font-semibold tracking-[-.02em] text-[#494963] sm:text-3xl">

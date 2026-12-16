@@ -96,11 +96,14 @@ function ArtisticLanguageTabs({
   const options = [{ id: artisticAreaId, name: "Ed. Artística" }, ...subareas];
 
   return (
-    // pb-5/md:pb-7 (antes pb-2.5): más aire entre la botonera de lenguajes y
-    // el banner del documento, que quedaba amontonado (pedido de Agus,
-    // 2026-11-25). pt-2.5 en mobile: arriba sigue igual. px-10 en mobile:
-    // mismo margen de 40px que el resto del área (ver AreaWorkspace).
-    <section className="sticky top-0 z-30 bg-white px-10 pt-2.5 pb-5 md:px-[14px] md:pt-0 md:pb-7">
+    // md:pb-7: aire entre la botonera de lenguajes y el banner del documento
+    // en tablet y escritorio (pedido de Agus, 2026-11-25).
+    // Celular (2026-12-16): una fila deslizable que arranca a 20px, donde
+    // empieza la tarjeta del documento (-mx-5/px-5: llega a los bordes de la
+    // pantalla y el primer botón queda alineado con la tarjeta), con el mismo
+    // aire arriba y abajo: py-4 acá y la tarjeta sin su aire de arriba
+    // (sinAireArriba).
+    <section className="sticky top-0 z-30 bg-white px-5 py-4 md:px-[14px] md:pt-0 md:pb-7">
       <PillTabs
         options={options}
         selectedId={selectedId}
@@ -110,7 +113,7 @@ function ArtisticLanguageTabs({
         ariaLabel="Educación Artística y sus lenguajes"
         panelId="lenguaje-documento"
         idPrefix="lenguaje-tab"
-        className="max-md:-mx-10 max-md:px-10"
+        className="max-md:-mx-5 max-md:px-5"
       />
     </section>
   );
@@ -183,9 +186,10 @@ export function AreaWorkspace({ area }: { area: Area }) {
                 pdfUrl={`${documentUrls[area.slug]}#page=${selectedArtisticMedia.pdfPage}`}
                 accent={area.color}
                 accentText={area.textOnColor}
+                sinAireArriba
               />
               ) : (
-                <DocumentoExplainer titulo={area.name} descripcion={documentoCurricularDescripcion(area)} portadaSrc={covers[area.slug]} pdfUrl={documentUrls[area.slug]} accent={area.color} accentText={area.textOnColor} />
+                <DocumentoExplainer titulo={area.name} descripcion={documentoCurricularDescripcion(area)} portadaSrc={covers[area.slug]} pdfUrl={documentUrls[area.slug]} accent={area.color} accentText={area.textOnColor} sinAireArriba />
               )}
             </div>
 

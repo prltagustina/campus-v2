@@ -12,6 +12,10 @@ export interface DocumentoExplainerProps {
   accent: string;
   accentText: string;
   heading?: ReactNode;
+  /** Celular: sin el aire de arriba (24px), porque ya lo da la botonera
+   * que va encima (lenguajes de Educación Artística), así queda el mismo
+   * aire arriba y abajo de esa botonera. */
+  sinAireArriba?: boolean;
 }
 
 /**
@@ -21,7 +25,7 @@ export interface DocumentoExplainerProps {
  * llegás acá ya leíste el documento principal, así que no hace falta
  * tanta jerarquía. El fondo de color pleno ya le da entidad de sobra.
  */
-export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, accent, accentText, heading }: DocumentoExplainerProps) {
+export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, accent, accentText, heading, sinAireArriba = false }: DocumentoExplainerProps) {
   const share = async () => {
     const url = window.location.href;
     if (navigator.share) await navigator.share({ title: titulo, url }).catch(() => undefined);
@@ -36,7 +40,7 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
     // A diferencia del resto del área, no se corre a 40px: el ancho de la
     // tarjeta queda como está, y su texto (px-6 adentro, a 44px del borde)
     // ya no queda debajo de las pestañas de área anterior/siguiente.
-    <section className="v3-section !px-5 !pb-0 !pt-6 md:!pl-[14px] md:!pr-[14px] md:!pt-0">
+    <section className={`v3-section !px-5 !pb-0 ${sinAireArriba ? "!pt-0" : "!pt-6"} md:!pl-[14px] md:!pr-[14px] md:!pt-0`}>
       {/* mx-auto max-w-4xl adentro (ver más abajo): en pantallas muy anchas
          (el aside/rail son angostos, la tarjeta ocupa casi todo el ancho)
          portada+texto quedaban pegados a la izquierda con un montón de
