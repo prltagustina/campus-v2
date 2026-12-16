@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 export interface PillTabOption {
   id: string;
   name: string;
@@ -40,11 +42,39 @@ export function PillTabs({
   className?: string;
   fill?: boolean;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Fila deslizable en celular: si la opción elegida quedó cortada en un
+  // borde, se corre la fila (solo de costado, sin mover la página) hasta
+  // que se vea entera.
+  useEffect(() => {
+    const list = listRef.current;
+    if (fill || !list || list.scrollWidth <= list.clientWidth) return;
+    const active = list.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!active) return;
+    const pad = parseFloat(getComputedStyle(list).paddingLeft) || 0;
+    const left = active.offsetLeft - pad;
+    const right = active.offsetLeft + active.offsetWidth + pad - list.clientWidth;
+    if (list.scrollLeft > left) list.scrollTo({ left, behavior: "smooth" });
+    else if (list.scrollLeft < right) list.scrollTo({ left: right, behavior: "smooth" });
+  }, [selectedId, fill]);
+
   // gap-2.5 desde sm (no md:gap-3): misma separación que la botonera de
   // áreas (AreaSubnav/rail principal), en vez de un valor propio más
   // grande a partir de tablet.
+  // Sin fill (lenguajes de Artística, idiomas), en celular: una sola fila
+  // que se desliza de costado, con los botones del mismo tamaño (pedido de
+  // 2026-12-16; antes envolvía en 2-3 filas y la botonera fija ocupaba
+  // mucho alto). Quien la usa puede estirarla hasta los bordes de la
+  // pantalla con className (-mx/px), así la opción que asoma avisa que hay
+  // más.
   return (
-    <div className={`flex flex-wrap gap-2 sm:gap-2.5 ${fill ? "lg:flex-nowrap" : ""} ${className}`} role="tablist" aria-label={ariaLabel}>
+    <div
+      ref={listRef}
+      className={`relative flex flex-wrap gap-2 sm:gap-2.5 ${fill ? "lg:flex-nowrap" : "scrollbar-hide max-md:flex-nowrap max-md:overflow-x-auto max-md:overscroll-x-contain"} ${className}`}
+      role="tablist"
+      aria-label={ariaLabel}
+    >
       {options.map((option) => {
         const active = option.id === selectedId;
         return (
@@ -67,7 +97,7 @@ export function PillTabs({
               // el ancho igual que el menú de áreas (clamp 15px-1.35vw) y con
               // tope en 18px, para no quedar más grande que esos botones en
               // tablet y escritorio chico (pedido de Agus, 2026-12-02).
-              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 text-center text-sm max-[359px]:text-[13px] sm:px-3 sm:text-lg lg:basis-0" : "px-3.5 text-[15px] sm:px-5 sm:text-[clamp(15px,1.35vw,18px)]"
+              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 text-center text-sm max-[359px]:text-[13px] sm:px-3 sm:text-lg lg:basis-0" : "shrink-0 whitespace-nowrap px-3.5 text-[15px] sm:px-5 sm:text-[clamp(15px,1.35vw,18px)]"
             }`}
             style={{ borderColor: color, ["--tab" as string]: color, ["--tab-fg" as string]: activeForeground }}
           >

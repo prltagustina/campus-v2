@@ -110,6 +110,7 @@ function ArtisticLanguageTabs({
         ariaLabel="Educación Artística y sus lenguajes"
         panelId="lenguaje-documento"
         idPrefix="lenguaje-tab"
+        className="max-md:-mx-10 max-md:px-10"
       />
     </section>
   );
