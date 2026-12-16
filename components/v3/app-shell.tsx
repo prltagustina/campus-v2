@@ -160,10 +160,11 @@ function SantaFeBrand() {
 
 /**
  * Área anterior y siguiente en celular (pedido de Visuales Curricular,
- * 2026-12-15): pestañas flotantes a los costados, a media altura, con el
- * nombre corto y el color de cada área, como en el boceto de Cami. Quedan a
- * mano mientras se scrollea; reemplazan al bloque «Estás en / Anterior /
- * Siguiente» del final de la página, que en celular se perdía.
+ * 2026-12-15): pestañas a los costados con el nombre corto y el color de
+ * cada área, como en el boceto de Cami; reemplazan al bloque «Estás en /
+ * Anterior / Siguiente» del final de la página, que en celular se perdía.
+ * Flotan a media altura, a mano mientras se scrollea. Todas del mismo alto,
+ * sea largo o corto el nombre (2026-12-16).
  */
 const pestanaArea: Record<string, string> = {
   "marco-general": "Marco Gral.",
@@ -193,8 +194,10 @@ function AreaFloatingPager({ pathname }: { pathname: string }) {
   const next = items[(currentIndex + 1) % items.length];
   // Pestaña: texto vertical, el anterior se lee de abajo hacia arriba y el
   // siguiente de arriba hacia abajo (como en el boceto). Sombra suave para
-  // separarla del contenido que pasa por debajo.
-  const tab = "fixed top-1/2 z-40 flex w-8 -translate-y-1/2 flex-col items-center gap-1.5 py-3 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
+  // separarla del contenido que pasa por debajo. Alto fijo de 120 px (entra
+  // «Marco Gral.», el nombre más largo) con el contenido centrado: antes el
+  // alto seguía al texto y cada pestaña medía distinto (72 a 113).
+  const tab = "fixed top-1/2 z-40 flex h-[120px] w-8 -translate-y-1/2 flex-col items-center justify-center gap-1.5 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
   return (
     <nav aria-label="Navegación entre áreas" className="md:hidden">
       <Link
@@ -866,6 +869,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav
             ref={mobileNavRef}
             aria-label="Navegación móvil"
+            data-barra-movil
             className="fixed inset-x-0 bottom-0 z-[60] grid h-[calc(4rem+env(safe-area-inset-bottom))] min-h-16 grid-cols-3 bg-white pb-[env(safe-area-inset-bottom)] text-[#494963] shadow-[0_-6px_20px_rgba(37,37,58,.12)] md:hidden"
           >
             {/* El botón destacado (lleno y levantado) marca dónde estás:
@@ -908,6 +912,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav
         ref={mobileNavRef}
         aria-label="Navegación móvil"
+        data-barra-movil
         className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4rem+env(safe-area-inset-bottom))] min-h-16 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(37,37,58,.12)] md:hidden"
         style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}
       >

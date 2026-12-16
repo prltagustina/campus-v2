@@ -29,14 +29,24 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
   };
 
   return (
-    <section className="v3-section !p-0 md:!pb-0 md:!pl-[14px] md:!pr-[14px] md:!pt-0">
+    // Mobile: tarjeta con el mismo aire que el video de Inicio (24px arriba,
+    // 20px a los costados, redondeada; abajo, los 32px del pt-8 de la
+    // sección siguiente). Antes iba de borde a borde, pegada a la barra de
+    // arriba. Desktop sin cambios (arranca a la altura de la botonera).
+    // A diferencia del resto del área, no se corre a 40px: el ancho de la
+    // tarjeta queda como está, y su texto (px-6 adentro, a 44px del borde)
+    // ya no queda debajo de las pestañas de área anterior/siguiente.
+    <section className="v3-section !px-5 !pb-0 !pt-6 md:!pl-[14px] md:!pr-[14px] md:!pt-0">
       {/* mx-auto max-w-4xl adentro (ver más abajo): en pantallas muy anchas
          (el aside/rail son angostos, la tarjeta ocupa casi todo el ancho)
          portada+texto quedaban pegados a la izquierda con un montón de
          espacio vacío a la derecha - centrado como el resto de las
          secciones del sitio. */}
+      {/* Mobile con más aire adentro (antes px-4 py-5, gap-4, mt-1 y mt-4:
+         portada, título, texto y botones quedaban amontonados). En fila (lg+)
+         se mantienen las distancias de antes. */}
       <div
-        className="rounded-none px-4 py-5 sm:rounded-2xl sm:px-6 sm:py-6"
+        className="rounded-2xl px-6 pb-7 pt-6 sm:px-6 sm:py-6"
         style={{ backgroundColor: accent, color: accentText }}
       >
         {/* lg:flex-row (no sm:): en tablet (md, ~768px) rail+aside ya comen
@@ -50,7 +60,7 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
            quedaba pegado a la izquierda con un vacío enorme a la derecha -
            el grupo imagen+texto ahora mide lo que su contenido necesita, y
            mx-auto centra ESE bloque compacto en vez de estirarlo. */}
-        <div className="mx-auto flex max-w-4xl flex-col gap-4 lg:w-fit lg:flex-row lg:items-center lg:gap-6">
+        <div className="mx-auto flex max-w-4xl flex-col gap-6 lg:w-fit lg:flex-row lg:items-center lg:gap-6">
           {/* Apilado (hasta lg): portada grande y centrada, como la
              referencia - las versiones anteriores (w-14 a w-40) se seguían
              leyendo chicas. En fila (lg+): tamaño fijo, pegada a la
@@ -67,10 +77,10 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
                ocupar todo el resto del max-w-4xl (eso hacía que el texto
                corto quedara con un vacío enorme a la derecha) - ahora mide
                lo que el texto necesita, como el resto del grupo. */}
-            <p className="mt-1 text-sm leading-relaxed opacity-80">{descripcion}</p>
+            <p className="mt-3 text-sm leading-relaxed opacity-80 lg:mt-1">{descripcion}</p>
             {/* Botones abajo del texto en todos los anchos (antes al costado
                desde lg, quedaban en una tercera columna aparte). */}
-            <div className="mt-4 flex items-center gap-2.5">
+            <div className="mt-6 flex items-center gap-2.5 lg:mt-4">
               <a
                 href={pdfUrl}
                 target="_blank"

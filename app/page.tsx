@@ -1,6 +1,7 @@
 import { VideoEmbed, DocumentoHero } from "@/components/v3/content-blocks";
 import { CurricularWheel } from "@/components/v3/curricular-wheel";
 import { TimelineSection } from "@/components/landing/timeline-section";
+import { AjusteApiladoMovil } from "@/components/v3/ajuste-apilado-movil";
 
 const INTRO_COPY =
   "Un marco común que orienta qué enseñar, cómo hacerlo y con qué propósito.\n\nUna política concreta para garantizar una enseñanza de calidad, centrada en los aprendizajes claves para las infancias del siglo XXI, en sus derechos, sus intereses y sus desafíos.\n\nUna hoja de ruta en la que cada docente tiene el rol insustituible de convertir este diseño en prácticas situadas y significativas.";
@@ -52,7 +53,11 @@ export default function HomePage() {
          tapada por los fondos de adentro salvo en los costados, y ahí
          ensuciaba las esquinas del documento (se veían como manchas blancas
          en vez de transparencia), la franja de abajo de la rueda y las
-         esquinas de la historia (se veían oscuras). */}
+         esquinas de la historia (se veían oscuras).
+         AjusteApiladoMovil: en celular, la sección que no entra entera arriba
+         de la barra móvil sube lo que le sobra antes de fijarse, así no queda
+         nada suyo (los botones del documento) escondido debajo de la barra. */}
+      <AjusteApiladoMovil ids={["presentacion", "documento", "rueda"]} />
       <div id="presentacion" className="sticky top-0 z-10 bg-white">
         {/* Sin overrides de padding lateral/inferior ni de esquinas (antes iba
            pegado a los bordes en mobile, sin redondear): mismo tratamiento
