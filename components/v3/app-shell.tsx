@@ -184,10 +184,13 @@ function AreaFloatingPager({ pathname }: { pathname: string }) {
     { slug: "marco-general", href: "/area/marco-general", name: "Marco General", color: MARCO_GENERAL_COLOR, textColor: "#E9E9EE" },
     ...orderedAreas.map((area) => ({ slug: area.slug, href: `/area/${area.slug}`, name: area.name, color: area.color, textColor: areaNavForeground(area) })),
   ];
+  // Solo en la página principal de cada área: no en sus subpáginas (English
+  // Funzine, /area/lenguas-extranjeras/materiales/ingles), pedido de
+  // 2026-12-16.
   const currentIndex = items.findIndex((item) =>
     item.slug === "marco-general"
       ? pathname === "/area/marco-general" || pathname === "/marco-general"
-      : pathname === `/area/${item.slug}` || pathname.startsWith(`/area/${item.slug}/`),
+      : pathname === `/area/${item.slug}`,
   );
   if (currentIndex === -1) return null;
   const previous = items[(currentIndex - 1 + items.length) % items.length];

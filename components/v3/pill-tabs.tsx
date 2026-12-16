@@ -67,11 +67,14 @@ export function PillTabs({
   // 2026-12-16; antes envolvía en 2-3 filas y la botonera fija ocupaba
   // mucho alto). Quien la usa puede estirarla hasta los bordes de la
   // pantalla con className (-mx/px), así la opción que asoma avisa que hay
-  // más.
+  // más. max-md:py-1/-my-1: la fila deslizable recorta lo que toca su borde,
+  // y el borde de abajo de los botones quedaba cortado por fracciones de
+  // píxel; con 4px de margen adentro (compensados afuera) no se corta y el
+  // aire alrededor queda igual.
   return (
     <div
       ref={listRef}
-      className={`relative flex flex-wrap gap-2 sm:gap-2.5 ${fill ? "lg:flex-nowrap" : "scrollbar-hide max-md:flex-nowrap max-md:overflow-x-auto max-md:overscroll-x-contain"} ${className}`}
+      className={`relative flex flex-wrap gap-2 sm:gap-2.5 ${fill ? "lg:flex-nowrap" : "scrollbar-hide max-md:-my-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:overscroll-x-contain max-md:py-1"} ${className}`}
       role="tablist"
       aria-label={ariaLabel}
     >
@@ -90,14 +93,15 @@ export function PillTabs({
             // text-sm y sm:py-3.5/sm:text-[17px]): un toquecito más grandes
             // - pedido explícito (idiomas de Lenguas Extranjeras, lenguajes
             // de Educación Artística).
-            className={`rounded-[9px] border py-2.5 font-normal leading-[1.08] tracking-[-0.035em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#494963] hover:bg-[var(--tab)] hover:text-[var(--tab-fg)] sm:py-4 ${active ? "bg-[var(--tab)] text-[var(--tab-fg)]" : "bg-white text-[var(--tab)]"} ${
+            className={`rounded-[9px] border font-normal leading-[1.08] tracking-[-0.035em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#494963] hover:bg-[var(--tab)] hover:text-[var(--tab-fg)] ${active ? "bg-[var(--tab)] text-[var(--tab-fg)]" : "bg-white text-[var(--tab)]"} ${
               // fill: mismo alto, el ancho repartido en la fila; en celular,
               // texto un punto más chico para que "1er grado" entre en una línea.
-              // Sin fill (lenguajes de Artística, idiomas): el texto escala con
-              // el ancho igual que el menú de áreas (clamp 15px-1.35vw) y con
-              // tope en 18px, para no quedar más grande que esos botones en
-              // tablet y escritorio chico (pedido de Agus, 2026-12-02).
-              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 text-center text-sm max-[359px]:text-[13px] sm:px-3 sm:text-lg lg:basis-0" : "shrink-0 whitespace-nowrap px-3.5 text-[15px] sm:px-5 sm:text-[clamp(15px,1.35vw,18px)]"
+              // Sin fill (lenguajes de Artística, idiomas): mismo tamaño de
+              // texto que los botones de áreas (pedido de Agus, 2026-12-02):
+              // 17px en celular, como el panel de áreas (2026-12-16; antes
+              // 15px, quedaban chicos), y desde tablet el clamp 15px-1.35vw
+              // con tope en 18px del menú de áreas.
+              fill ? "min-w-0 grow basis-[calc(25%-0.5rem)] whitespace-nowrap px-1 py-2.5 text-center text-sm max-[359px]:text-[13px] sm:px-3 sm:py-4 sm:text-lg lg:basis-0" : "shrink-0 whitespace-nowrap px-4 py-3 text-[17px] md:px-5 md:py-4 md:text-[clamp(15px,1.35vw,18px)]"
             }`}
             style={{ borderColor: color, ["--tab" as string]: color, ["--tab-fg" as string]: activeForeground }}
           >
