@@ -69,7 +69,9 @@ export function OrganizationCompact() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselArrows />
+            {/* right-2.5: en mobile la fila de tarjetas llega al borde derecho
+               de la pantalla (solo pl-5), no hay padding donde correrla. */}
+            <CarouselArrows mobileRightClassName="right-2.5" />
           </div>
           <CarouselDots className="mt-6" />
         </Carousel>

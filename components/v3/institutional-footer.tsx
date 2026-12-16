@@ -19,11 +19,11 @@ const redes = [
   { href: "https://www.santafe.gov.ar/gestioneducativa/#/portal", label: "Portal de Gestión Educativa", icon: AppWindow },
 ];
 
-export function InstitutionalFooter({ conBarraMovil = false }: { conBarraMovil?: boolean }) {
+export function InstitutionalFooter({ conBarraMovil = false, className = "" }: { conBarraMovil?: boolean; className?: string }) {
   return (
     // conBarraMovil: en celular el footer lleva debajo el lugar de la barra
     // fija, así el gris llega hasta abajo (antes quedaba una franja blanca).
-    <footer className={`bg-[#EBEDEC] px-6 pt-10 text-[#7E7E8F] md:px-10 md:py-12 ${conBarraMovil ? "pb-[calc(2.5rem+5rem+env(safe-area-inset-bottom))]" : "pb-10"}`}>
+    <footer className={`bg-[#EBEDEC] px-6 pt-10 text-[#7E7E8F] md:px-10 md:py-12 ${conBarraMovil ? "pb-[calc(2.5rem+5rem+env(safe-area-inset-bottom))]" : "pb-10"} ${className}`}>
       <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 md:flex-row md:justify-between">
         <a href="https://www.santafe.gov.ar/" target="_blank" rel="noopener noreferrer" aria-label="Gobierno de Santa Fe - Ministerio de Educación" className="flex flex-col items-center gap-3 md:block">
           {/* Celular: logo apilado y el ministerio debajo, como el original. */}

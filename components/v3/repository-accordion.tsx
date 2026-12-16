@@ -273,9 +273,11 @@ export function RepositoryFileGroup({
     // (@container) y no la pantalla: en tablet y escritorio chico es
     // angosto, y ahí el grado va arriba de sus materiales.
     <section data-grado={label} className="@container/grado border-b border-b-[#494963]/[.07] last:border-b-0">
-      <div className="grid @min-[640px]/grado:grid-cols-[9rem_minmax(0,1fr)]">
-        <header className="px-4 pt-4 sm:px-7 @min-[640px]/grado:py-5">
-          <h3 className="font-display text-base font-semibold text-[#494963]">{label}</h3>
+      <div className="grid @min-[640px]/grado:grid-cols-[10rem_minmax(0,1fr)]">
+        <header className="px-4 pt-4 sm:px-7 @min-[640px]/grado:py-5 @min-[640px]/grado:pr-3">
+          {/* Más grande y en el color del área (antes text-base gris, igual
+             que el título de cada material, y se perdía). */}
+          <h3 className="whitespace-nowrap font-display text-xl font-semibold leading-tight" style={{ color: colorTextoArea(color) }}>{label}</h3>
         </header>
         {tapas ? (
           <div className="min-w-0 @min-[640px]/grado:border-l @min-[640px]/grado:border-[#494963]/[.07]">
