@@ -824,8 +824,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={panelMovil === "areas" ? "Áreas" : "Menú"}
               className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[58] max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom)-3.5rem)] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-[#494963]/10 bg-white animate-in slide-in-from-bottom-[100%] duration-300 ease-out md:hidden"
             >
-              <div className={`sticky top-0 z-10 flex items-center bg-white px-4 pb-3 pt-4 ${panelMovil === "areas" ? "justify-between" : "justify-end"}`}>
-                {panelMovil === "areas" ? <p className="text-xs font-bold uppercase tracking-[.16em] text-[#494963]/55">Áreas</p> : null}
+              {/* Sin título en ninguno de los dos paneles (antes «Áreas» en
+                 el de áreas): solo la X para cerrar. */}
+              <div className="sticky top-0 z-10 flex items-center justify-end bg-white px-4 pb-3 pt-4">
                 <button
                   ref={cerrarPanelRef}
                   type="button"

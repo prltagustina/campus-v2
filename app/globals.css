@@ -254,7 +254,9 @@
 .v3-section { width: 100%; margin-inline: auto; padding: 14px; }
 .documento-hero-shell { container: documento-hero / inline-size; }
 @media (max-width: 767px) {
-  .documento-hero-shell { background: #494963; }
+  /* Esquinas de arriba redondeadas en mobile (Inicio apila las secciones
+     como tarjetas, ver app/page.tsx). */
+  .documento-hero-shell { background: #494963; border-radius: 1rem 1rem 0 0; }
 }
 .documento-hero {
   display: grid;
@@ -268,7 +270,7 @@
   align-items: center;
   min-height: 0;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 1rem 1rem 0 0;
   background: #494963;
   color: #fff;
 }

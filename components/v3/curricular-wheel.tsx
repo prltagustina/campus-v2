@@ -113,12 +113,16 @@ export function CurricularWheel() {
     // pegada arriba - el fondo de la tarjeta no llegaba hasta la línea de
     // arriba y se veía la sección de atrás (violeta/gris) asomando. Mismo
     // criterio que DocumentoExplainer (sin ese padding arriba tampoco).
+    // max-md:!pb-16: largo extra en mobile para que el acordeón abierto se
+    // llegue a ver antes de que la historia tape la rueda (sin él se corta el
+    // contenido). Ese tramo es del mismo gris que la tarjeta (#rueda, sin la
+    // sombra interna que tenía antes), así que no se ve como franja.
     <section className="v3-section !p-0 max-md:!pb-16 md:!pb-[14px] md:!pl-[14px] md:!pr-[14px] md:!pt-0" aria-label="Trama curricular">
       {/* Sin shadow propia (antes md:shadow-[0_12px_45px_rgba(73,73,99,.07)]):
          con el apilado por scroll de Inicio, esa sombra se veía como una
          mancha/desprolijidad al despegarse la tarjeta de la siguiente
          sección - pedido explícito de blancos/transparencias, sin sombras. */}
-      <div className="overflow-hidden rounded-none bg-[#E5E5EA] px-5 pb-12 pt-4 sm:px-8 sm:pb-10 sm:pt-6 md:rounded-2xl md:px-12 md:py-12">
+      <div className="overflow-hidden rounded-t-2xl bg-[#E5E5EA] px-5 pb-12 pt-4 sm:px-8 sm:pb-10 sm:pt-6 md:rounded-2xl md:px-12 md:py-12">
         {/* Mobile/tablet: la rueda arriba y el acordeón (con "Trama curricular"
             como primer ítem) debajo. Al quedar el acordeón al final, desplegar
             un ítem lo hace crecer hacia abajo y la rueda no se mueve (sin

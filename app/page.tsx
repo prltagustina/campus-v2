@@ -42,8 +42,18 @@ export default function HomePage() {
          position, sin importar el orden en el DOM - además, al ser la
          última, con sticky se liberaba casi al instante en vez de quedar
          pegada un buen tramo (caso límite de cuando no hay nada después que
-         la empuje). */}
-      <div id="presentacion" className="sticky top-0 z-10 bg-white max-md:shadow-[inset_0_14px_24px_-6px_rgba(35,35,55,0.72)]">
+         la empuje).
+         En mobile, documento / rueda / historia llevan las esquinas de arriba
+         redondeadas (como las tarjetas de desktop): al apilarse, en las
+         esquinas asoma la sección de atrás. Sin overflow en estos wrappers
+         (rompería el sticky): el redondeo se repite en los fondos de adentro
+         (documento-hero en globals.css, tarjeta de CurricularWheel). Sin
+         la sombra interna que tenían en mobile (inset 0 14px 24px): quedaba
+         tapada por los fondos de adentro salvo en los costados, y ahí
+         ensuciaba las esquinas del documento (se veían como manchas blancas
+         en vez de transparencia), la franja de abajo de la rueda y las
+         esquinas de la historia (se veían oscuras). */}
+      <div id="presentacion" className="sticky top-0 z-10 bg-white">
         {/* Sin overrides de padding lateral/inferior ni de esquinas (antes iba
            pegado a los bordes en mobile, sin redondear): mismo tratamiento
            que el video de "Presentación audiovisual" en cada área. Sí se
@@ -53,10 +63,13 @@ export default function HomePage() {
         <VideoEmbed
           videoId="eu8CYPbjehE"
           title="Presentación Diseño Curricular de la Provincia de Santa Fe"
-          topClassName="!pt-4 md:!pt-0"
+          // Más aire en mobile (antes 16px arriba / costados / abajo, se veía
+          // todo pegado): 20px a los costados como el resto de las secciones.
+          className="!px-5 !pb-8 md:!px-[14px] md:!pb-[14px]"
+          topClassName="!pt-6 md:!pt-0"
         />
       </div>
-      <div id="documento" className="sticky top-0 z-20 bg-white max-md:shadow-[inset_0_14px_24px_-6px_rgba(35,35,55,0.72)] max-md:bg-[#494963] max-md:pb-12 ">
+      <div id="documento" className="sticky top-0 z-20 bg-white max-md:rounded-t-2xl max-md:bg-[#494963] max-md:pb-12">
         <DocumentoHero
           eyebrow=""
           titulo="Diseño Curricular para la Educación Primaria de Santa Fe"
@@ -72,8 +85,8 @@ export default function HomePage() {
           compact
         />
       </div>
-      <div id="rueda" className="sticky top-0 z-30 bg-[#E5E5EA] max-md:shadow-[inset_0_14px_24px_-6px_rgba(35,35,55,0.72)] md:bg-transparent"><CurricularWheel /></div>
-      <div id="historia" className="v3-section relative z-40 !border-0 !px-0 !pb-0 !pt-0 max-md:!border-0 max-md:!pt-8 max-md:[box-shadow:none] bg-white md:!px-[14px] md:!pb-[14px] md:bg-transparent">
+      <div id="rueda" className="sticky top-0 z-30 bg-[#E5E5EA] max-md:rounded-t-2xl md:bg-transparent"><CurricularWheel /></div>
+      <div id="historia" className="v3-section relative z-40 !border-0 !px-0 !pb-0 !pt-0 max-md:!border-0 max-md:!pt-8 max-md:[box-shadow:none] max-md:rounded-t-2xl bg-white md:!px-[14px] md:!pb-[14px] md:bg-transparent">
         {/* Fondos alternados para que el apilado se distinga: rueda #E5E5EA,
            historia blanca y footer gris (antes rueda #F1F1F4 e historia
            #F3F3F5, casi iguales entre sí y al footer). */}
