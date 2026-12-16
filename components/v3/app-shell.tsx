@@ -780,7 +780,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Mismo ancho que las secciones de cada página (escritorio): en
              Inicio y las áreas, el marco de 14 px de las tarjetas; en los
              programas, su columna centrada; en Familias / Equipos / EIB, el
-             ancho completo, como sus bloques. Sin margen inferior: termina a
+             ancho completo, como sus bloques, separado 14 px de la tarjeta
+             (antes iba pegado). Sin margen inferior: termina a
              la misma altura que el borde inferior de la botonera. */}
           <InstitutionalFooter
             conBarraMovil={mobileItems.length > 0}
@@ -789,7 +790,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? "md:mx-auto md:max-w-[56rem] md:rounded-2xl"
                 : areasOpen || isHome
                   ? "md:mx-[14px] md:rounded-2xl"
-                  : ""
+                  : "md:mt-[14px] md:rounded-2xl"
             }
           />
         </main>

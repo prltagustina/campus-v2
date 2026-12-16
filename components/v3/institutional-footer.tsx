@@ -23,15 +23,17 @@ export function InstitutionalFooter({ conBarraMovil = false, className = "" }: {
   return (
     // conBarraMovil: en celular el footer lleva debajo el lugar de la barra
     // fija, así el gris llega hasta abajo (antes quedaba una franja blanca).
-    <footer className={`bg-[#EBEDEC] px-6 pt-10 text-[#7E7E8F] md:px-10 md:py-12 ${conBarraMovil ? "pb-[calc(2.5rem+5rem+env(safe-area-inset-bottom))]" : "pb-10"} ${className}`}>
-      <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 md:flex-row md:justify-between">
-        <a href="https://www.santafe.gov.ar/" target="_blank" rel="noopener noreferrer" aria-label="Gobierno de Santa Fe - Ministerio de Educación" className="flex flex-col items-center gap-3 md:block">
+    // Espaciado amplio (pt-12, gap-9, redes gap-8): con menos, logo, texto y
+    // redes quedaban amontonados, sobre todo en las páginas cortas.
+    <footer className={`bg-[#EBEDEC] px-6 pt-12 text-[#7E7E8F] md:px-10 md:py-14 ${conBarraMovil ? "pb-[calc(3rem+5rem+env(safe-area-inset-bottom))]" : "pb-12"} ${className}`}>
+      <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-9 md:flex-row md:justify-between">
+        <a href="https://www.santafe.gov.ar/" target="_blank" rel="noopener noreferrer" aria-label="Gobierno de Santa Fe - Ministerio de Educación" className="flex flex-col items-center gap-4 md:block">
           {/* Celular: logo apilado y el ministerio debajo, como el original. */}
           <Image src={`${WP}/logo-footer.png`} alt="" width={124} height={82} unoptimized className="h-auto w-[82px] md:hidden" />
           <span className="text-sm md:hidden">Ministerio de Educación</span>
           <Image src={`${WP}/sf_footer.png`} alt="" width={399} height={51} unoptimized className="hidden h-auto w-[270px] md:block" />
         </a>
-        <ul className="flex items-center gap-6 md:gap-5">
+        <ul className="flex items-center gap-8 md:gap-7">
           {redes.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="block rounded-sm transition-colors duration-150 hover:text-[#494963] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963]">

@@ -178,7 +178,7 @@ function ProjectGroup({ title, index, items }: { title: string; index: string; i
 
 export default function EIBPage() {
   return (
-    <main className="flex min-h-full flex-col overflow-hidden rounded-none bg-[#F7F7F9] md:rounded-2xl md:border md:border-[#494963]/[.06]">
+    <main className="flex min-h-full flex-col overflow-hidden rounded-none bg-[#F7F7F9] pb-5 md:rounded-2xl md:border md:border-[#494963]/[.06] md:pb-6">
       <EditorialPageHeading
         title="Educación Intercultural Bilingüe"
         imageSrc="/images/cabecera-eib.jpg"
