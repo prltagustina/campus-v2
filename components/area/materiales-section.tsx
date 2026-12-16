@@ -586,7 +586,7 @@ export function MaterialesSection({ area, artisticLanguage }: MaterialesSectionP
 
       {articulacionPorDestinatario ? (
         <>
-          <div className="mb-6 mt-12 max-w-2xl px-4 md:mb-8 md:mt-16 md:px-0">
+          <div className="mb-6 mt-8 max-w-2xl px-4 md:mb-8 md:mt-10 md:px-0">
             <h3 className="text-2xl font-semibold tracking-[-.03em] text-[#494963] font-display text-balance sm:text-3xl lg:text-4xl">
               {articulacion?.nombre}
             </h3>

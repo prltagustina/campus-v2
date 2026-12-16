@@ -14,15 +14,19 @@ import {
   LayoutGrid,
   Library,
   MapPinned,
+  Menu,
   MessageCircle,
   Search,
   Users,
+  X,
 } from "lucide-react";
 import { orderedAreas, cycles } from "@/lib/v3-config";
 import { MARCO_GENERAL_COLOR, TERRITORIO_ENABLED, MATERIALES_POR_CICLO_ENABLED } from "@/lib/constants";
 import { AreasMaterialsIcon, CycleMaterialsIcon } from "@/components/v3/navigation-icons";
 import { AreaNavLink, areaNavForeground, SolidAreaArrow } from "@/components/v3/area-nav-link";
 import { ProgramsMenu } from "@/components/programas/programs-menu";
+import { AreasQuickPicker } from "@/components/v3/areas-quick-picker";
+import { InstitutionalFooter } from "@/components/v3/institutional-footer";
 import { migasDePrograma, programaDeRuta } from "@/lib/programas/programas";
 import { planMatematica } from "@/lib/programas/plan-matematica";
 import { modoSecundaria, rutaSeccionSecundaria, seccionesSecundaria } from "@/lib/programas/modo-secundaria";
@@ -155,23 +159,29 @@ function SantaFeBrand() {
 }
 
 /**
- * Nav horizontal scrolleable de áreas para tablet/mobile (<1280px): mismo
- * criterio cromático y misma pastilla (borde/relleno por color de área,
- * ícono de check/flecha) que ya usa `AreaNavLink` en el aside de escritorio,
- * solo que en una fila horizontal con scroll táctil en vez de una columna.
- * Reemplaza al dropdown anterior, que era menos accesible y menos parecido
- * al sistema de desktop.
+ * Área anterior y siguiente en celular (pedido de Visuales Curricular,
+ * 2026-12-15): pestañas flotantes a los costados, a media altura, con el
+ * nombre corto y el color de cada área, como en el boceto de Cami. Quedan a
+ * mano mientras se scrollea; reemplazan al bloque «Estás en / Anterior /
+ * Siguiente» del final de la página, que en celular se perdía.
  */
-function AreaHorizontalNav({ pathname }: { pathname: string }) {
-  const shortNames: Record<string, string> = {
-    "saberes-vidas-y-mundos": "S, V y M",
-    "educacion-fisica": "Ed. Física",
-    "educacion-artistica": "Ed. Artística",
-    "educacion-tecnologica": "Ed. Tecnológica",
-  };
-  const items: { slug: string; href: string; name: string; shortName: string; color: string; textColor: string }[] = [
-    { slug: "marco-general", href: "/area/marco-general", name: "Marco General", shortName: "Marco General", color: MARCO_GENERAL_COLOR, textColor: "#E9E9EE" },
-    ...orderedAreas.map((area) => ({ slug: area.slug, href: `/area/${area.slug}`, name: area.name, shortName: shortNames[area.slug] ?? area.name, color: area.color, textColor: areaNavForeground(area) })),
+const pestanaArea: Record<string, string> = {
+  "marco-general": "Marco Gral.",
+  matematica: "Mat.",
+  "lengua-y-literatura": "Lengua",
+  "ciencias-naturales": "Cs. Nat.",
+  "ciencias-sociales": "Cs. Soc.",
+  "saberes-vidas-y-mundos": "S, V y M",
+  "educacion-artistica": "Ed. Art.",
+  "educacion-tecnologica": "Ed. Tec.",
+  "educacion-fisica": "Ed. Fís.",
+  "lenguas-extranjeras": "L. Ext.",
+};
+
+function AreaFloatingPager({ pathname }: { pathname: string }) {
+  const items: { slug: string; href: string; name: string; color: string; textColor: string }[] = [
+    { slug: "marco-general", href: "/area/marco-general", name: "Marco General", color: MARCO_GENERAL_COLOR, textColor: "#E9E9EE" },
+    ...orderedAreas.map((area) => ({ slug: area.slug, href: `/area/${area.slug}`, name: area.name, color: area.color, textColor: areaNavForeground(area) })),
   ];
   const currentIndex = items.findIndex((item) =>
     item.slug === "marco-general"
@@ -179,47 +189,32 @@ function AreaHorizontalNav({ pathname }: { pathname: string }) {
       : pathname === `/area/${item.slug}` || pathname.startsWith(`/area/${item.slug}/`),
   );
   if (currentIndex === -1) return null;
-  const current = items[currentIndex];
   const previous = items[(currentIndex - 1 + items.length) % items.length];
   const next = items[(currentIndex + 1) % items.length];
-  // rounded-[9px]: mismo radio que los botones de área (AreaNavLink) y el
-  // resto de los botones del sitio — antes estos tres usaban rounded-2xl,
-  // más redondeado que todo lo demás.
-  const chipClass = "flex min-w-0 flex-1 flex-col gap-0.5 rounded-[9px] border px-4 py-2.5 text-[var(--chip)] transition-colors duration-150 hover:bg-[var(--chip)] hover:text-[var(--chip-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963]";
-
+  // Pestaña: texto vertical, el anterior se lee de abajo hacia arriba y el
+  // siguiente de arriba hacia abajo (como en el boceto). Sombra suave para
+  // separarla del contenido que pasa por debajo.
+  const tab = "fixed top-1/2 z-40 flex w-8 -translate-y-1/2 flex-col items-center gap-1.5 py-3 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
   return (
-    <nav aria-label="Navegación entre áreas" className="flex flex-col gap-2 bg-white px-3 pb-4 pt-10">
-      <span
-        aria-current="page"
-        className="flex min-w-0 flex-col gap-0.5 rounded-[9px] px-4 py-2.5"
-        style={{ backgroundColor: current.color, color: current.textColor }}
+    <nav aria-label="Navegación entre áreas" className="md:hidden">
+      <Link
+        href={previous.href}
+        aria-label={`Área anterior: ${previous.name}`}
+        className={`${tab} left-0 rounded-r-[9px]`}
+        style={{ backgroundColor: previous.color, color: previous.textColor }}
       >
-        <span className="text-[10px] font-bold uppercase tracking-[.12em] opacity-70">Estás en</span>
-        <span className="truncate text-sm font-bold tracking-[-.02em]">{current.name}</span>
-      </span>
-      <div className="flex items-stretch gap-2">
-        <Link
-          href={previous.href}
-          className={chipClass}
-          style={{ borderColor: previous.color, ["--chip" as string]: previous.color, ["--chip-fg" as string]: previous.textColor }}
-        >
-          <span className="flex items-center text-[10px] font-bold uppercase tracking-[.12em] opacity-70">
-            <ChevronLeft aria-hidden="true" className="-ml-0.5 mr-1 h-3.5 w-3.5 shrink-0" strokeWidth={2.75} />
-            Anterior
-          </span>
-          <span className="truncate text-sm font-bold tracking-[-.02em]">{previous.shortName}</span>
-        </Link>
-        <Link
-          href={next.href}
-          className={`${chipClass} items-end text-right`}
-          style={{ borderColor: next.color, ["--chip" as string]: next.color, ["--chip-fg" as string]: next.textColor }}
-        >
-          <span className="flex items-center text-[10px] font-bold uppercase tracking-[.12em] opacity-70">
-            Siguiente <ChevronRight aria-hidden="true" className="-mr-0.5 ml-1 h-3.5 w-3.5 shrink-0" strokeWidth={2.75} />
-          </span>
-          <span className="truncate text-sm font-bold tracking-[-.02em]">{next.shortName}</span>
-        </Link>
-      </div>
+        <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.75} />
+        <span aria-hidden="true" className="rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{pestanaArea[previous.slug]}</span>
+      </Link>
+      <Link
+        href={next.href}
+        aria-label={`Área siguiente: ${next.name}`}
+        className={`${tab} right-0 rounded-l-[9px]`}
+        style={{ backgroundColor: next.color, color: next.textColor }}
+      >
+        <span aria-hidden="true" className="whitespace-nowrap [writing-mode:vertical-rl]">{pestanaArea[next.slug]}</span>
+        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.75} />
+      </Link>
     </nav>
   );
 }
@@ -420,6 +415,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const mobileItemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [desktopDot, setDesktopDot] = useState<{ top: number; left: number } | null>(null);
   const [mobileDot, setMobileDot] = useState<{ left: number } | null>(null);
+  // Barra móvil de Diseño Curricular: Inicio y Áreas a la vista; el resto
+  // (Equipos directivos, Familias, EIB…) en el panel «Menú».
+  const barraDiseno = railItems === primaryItems;
+  const inicioMovil = primaryItems[0];
+  const areasMovil = primaryItems.find((item) => item.href === "/area/marco-general");
+  const secundariosMovil = primaryItems.filter((item) => item !== inicioMovil && item !== areasMovil);
+  const menuActivo = secundariosMovil.some((item) => item.match(pathname));
+  const seccionMovil = secundariosMovil.find((item) => item.match(pathname));
+  const activoMovil: "inicio" | "areas" | "menu" | null = inicioMovil.match(pathname) ? "inicio" : areasMovil?.match(pathname) ? "areas" : menuActivo ? "menu" : null;
+  // Se pinta apenas se toca: con un panel abierto, su botón; al tocar Inicio,
+  // Inicio, sin esperar a que cargue la página. Al cerrar sin elegir, vuelve
+  // a la sección actual.
+  const [toqueMovil, setToqueMovil] = useState<"inicio" | null>(null);
+  const destacado = (slot: "inicio" | "areas" | "menu") => (panelMovil ? panelMovil === slot : (toqueMovil ?? activoMovil) === slot);
+  const claseSlot = (destacado: boolean, abierto: boolean) =>
+    `flex min-w-0 flex-col items-center gap-1 text-[10px] font-bold transition-colors duration-150 ${destacado ? "justify-end pb-2 text-[#494963]" : `justify-center ${abierto ? "text-[#494963]" : "text-[#494963]/55"}`}`;
+  // Siempre el ícono de la sección (sin cruz): el panel ya tiene su X.
+  const iconoSlot = (destacado: boolean, Icono: ComponentType<{ className?: string }>, _abierto: boolean) =>
+    destacado ? (
+      <span className="-mt-7 grid h-14 w-14 place-items-center rounded-2xl bg-[#494963] text-white shadow-[0_6px_16px_rgba(37,37,58,.28)]">
+        <Icono className="h-6 w-6" aria-hidden="true" />
+      </span>
+    ) : (
+      <Icono className="h-5 w-5" aria-hidden="true" />
+    );
+  const [panelMovil, setPanelMovil] = useState<null | "areas" | "menu">(null);
+  const cerrarPanelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setPanelMovil(null); setToqueMovil(null); }, [pathname]);
+  useEffect(() => {
+    if (!panelMovil) return;
+    cerrarPanelRef.current?.focus();
+    const alTeclear = (e: KeyboardEvent) => { if (e.key === "Escape") setPanelMovil(null); };
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  }, [panelMovil]);
   // Inicio y Áreas son las únicas vistas con scroll real de sobra (video +
   // documento + rueda + historia; documento + materiales + formaciones +
   // video) para que el gesto de la referencia tenga sentido de verdad.
@@ -613,7 +643,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
          (pb-[5rem+safe-area]) — en gris quedaba como un zócalo visible al
          hacer scroll hasta el final en páginas con poco contenido, cosa que
          no pasaba en blanco porque se mezclaba con el fondo de la página. */}
-      <div className={`flex min-h-0 gap-0 bg-white ${mobileItems.length ? "pb-[calc(5rem+env(safe-area-inset-bottom))]" : "pb-0"} max-md:block max-md:shrink-0 max-md:overflow-visible md:flex-1 md:gap-6 md:overflow-hidden md:bg-white md:p-3 md:pb-3 lg:p-5`}>
+      <div className={`flex min-h-0 gap-0 bg-white pb-0 max-md:block max-md:shrink-0 max-md:overflow-visible md:flex-1 md:gap-6 md:overflow-hidden md:bg-white md:p-3 md:pb-3 lg:p-5`}>
         {/* Tablet y desktop: rail apilado (ícono arriba / texto abajo), con la
             bajada de Áreas. Ancho fluido (clamp) en vez de saltos por
             breakpoint: escala parejo entre 168px (md, 768px) y 230px (1280px,
@@ -746,22 +776,123 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
           {children}
-          {hasSecondary && areasOpen ? (
-            // Ya redundante desde tablet (md), donde ahora está el aside con
-            // Marco General + áreas, como en desktop. Queda solo para mobile.
-            <div className="md:hidden">
-              <AreaHorizontalNav pathname={pathname} />
-            </div>
-          ) : null}
+          {hasSecondary && areasOpen ? <AreaFloatingPager pathname={pathname} /> : null}
+          <InstitutionalFooter conBarraMovil={mobileItems.length > 0} />
         </main>
         </div>
       </div>
 
-      {mobileItems.length > 0 && (
+      {/* Barra móvil de Diseño Curricular (pedido de Visuales Curricular,
+         2026-12-15): blanca con sombra, más jerarquía para Inicio y Áreas, y
+         «Menú» con el resto de las secciones. Áreas y Menú abren un panel que
+         sube desde la barra (la barra queda visible y vuelve a cerrar). */}
+      {mobileItems.length > 0 && barraDiseno ? (
+        <>
+          {panelMovil ? (
+            <button
+              type="button"
+              aria-label="Cerrar panel"
+              tabIndex={-1}
+              onClick={() => setPanelMovil(null)}
+              className="fixed inset-0 z-[55] bg-[#25253a]/30 animate-in fade-in-0 duration-300 md:hidden"
+            />
+          ) : null}
+          {/* Sube desde detrás de la barra al abrirse (key por panel: vuelve a
+             subir al pasar de Áreas a Menú). */}
+          {panelMovil ? (
+            <div
+              key={panelMovil}
+              id="panel-movil"
+              role="dialog"
+              onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setPanelMovil(null); }}
+              aria-modal="true"
+              aria-label={panelMovil === "areas" ? "Áreas" : "Menú"}
+              className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[58] max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom)-3.5rem)] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-[#494963]/10 bg-white animate-in slide-in-from-bottom-[100%] duration-300 ease-out md:hidden"
+            >
+              <div className={`sticky top-0 z-10 flex items-center bg-white px-4 pb-3 pt-4 ${panelMovil === "areas" ? "justify-between" : "justify-end"}`}>
+                {panelMovil === "areas" ? <p className="text-xs font-bold uppercase tracking-[.16em] text-[#494963]/55">Áreas</p> : null}
+                <button
+                  ref={cerrarPanelRef}
+                  type="button"
+                  onClick={() => setPanelMovil(null)}
+                  aria-label="Cerrar"
+                  className="grid h-9 w-9 place-items-center rounded-[9px] border border-[#494963]/20 text-[#494963] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              {panelMovil === "areas" ? (
+                <AreasQuickPicker hideLabel activePath={pathname} enPanel />
+              ) : (
+                <nav aria-label="Menú" className="grid gap-2.5 px-4 pb-10 pt-1">
+                  {secundariosMovil.map((item) => {
+                    const active = item.match(pathname);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-14 items-center justify-between gap-3 rounded-[9px] border border-[#494963] px-[15px] py-3 text-[17px] font-semibold leading-[1.08] tracking-[-0.035em] transition-colors duration-150 hover:bg-[#494963] hover:text-[#E9E9EE] active:bg-[#494963] active:text-[#E9E9EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#494963] ${active ? "bg-[#494963] text-[#E9E9EE]" : "text-[#494963]"}`}
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                          {item.label}
+                        </span>
+                        <SolidAreaArrow />
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+          ) : null}
+          <nav
+            ref={mobileNavRef}
+            aria-label="Navegación móvil"
+            className="fixed inset-x-0 bottom-0 z-[60] grid h-[calc(4rem+env(safe-area-inset-bottom))] min-h-16 grid-cols-3 bg-white pb-[env(safe-area-inset-bottom)] text-[#494963] shadow-[0_-6px_20px_rgba(37,37,58,.12)] md:hidden"
+          >
+            {/* El botón destacado (lleno y levantado) marca dónde estás:
+               Inicio, Áreas o, en Familias / Equipos directivos / EIB, el
+               tercero, que muestra esa sección y abre el panel del menú. */}
+            <Link
+              href={inicioMovil.href}
+              aria-current={activoMovil === "inicio" ? "page" : undefined}
+              onClick={() => { setPanelMovil(null); setToqueMovil("inicio"); }}
+              className={claseSlot(destacado("inicio"), false)}
+            >
+              {iconoSlot(destacado("inicio"), Home, false)}
+              Inicio
+            </Link>
+            <button
+              type="button"
+              aria-expanded={panelMovil === "areas"}
+              aria-controls="panel-movil"
+              onClick={() => setPanelMovil((actual) => (actual === "areas" ? null : "areas"))}
+              className={claseSlot(destacado("areas"), panelMovil === "areas")}
+            >
+              {iconoSlot(destacado("areas"), AreasMaterialsIcon, panelMovil === "areas")}
+              Áreas
+            </button>
+            <button
+              type="button"
+              aria-expanded={panelMovil === "menu"}
+              aria-controls="panel-movil"
+              aria-label={seccionMovil ? `Menú (estás en ${seccionMovil.label})` : "Menú"}
+              onClick={() => setPanelMovil((actual) => (actual === "menu" ? null : "menu"))}
+              className={claseSlot(destacado("menu"), panelMovil === "menu")}
+            >
+              {iconoSlot(destacado("menu"), seccionMovil?.icon ?? Menu, panelMovil === "menu")}
+              <span className="max-w-full truncate px-1">{seccionMovil?.mobileLabel ?? "Menú"}</span>
+            </button>
+          </nav>
+        </>
+      ) : null}
+      {mobileItems.length > 0 && !barraDiseno && (
       <nav
         ref={mobileNavRef}
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4rem+env(safe-area-inset-bottom))] min-h-16 bg-[#494963] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4rem+env(safe-area-inset-bottom))] min-h-16 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(37,37,58,.12)] md:hidden"
         style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}
       >
         {mobileItems.map((item) => {
@@ -774,9 +905,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.mobileHref ?? item.href}
               aria-current={active ? "page" : undefined}
               aria-label={item.label}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 text-[9px] font-bold min-[390px]:text-[10px] ${active ? "text-white" : "text-white/50"}`}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 text-[9px] font-bold min-[390px]:text-[10px] ${active ? "text-[#494963]" : "text-[#494963]/55"}`}
             >
-              <span className={`grid h-8 w-9 place-items-center rounded-lg min-[390px]:w-10 ${active ? "bg-white text-[#494963]" : ""}`}>
+              <span className={`grid h-8 w-9 place-items-center rounded-lg min-[390px]:w-10 ${active ? "bg-[#494963] text-white" : ""}`}>
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="max-w-full truncate px-0.5">{item.mobileLabel}</span>
