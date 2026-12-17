@@ -153,8 +153,29 @@ function SantaFeBrand() {
       height={150}
       priority
       unoptimized
-      className="h-auto w-[104px] shrink-0 object-contain sm:w-[126px] lg:w-[164px]"
+      // Celular (< 768px): en su lugar va la simulación del menú de tres
+      // rayitas (MenuSimulado). Desde tablet, 126px como antes (sm:w-[126px]
+      // ya regía desde 640px).
+      className="hidden h-auto w-[126px] shrink-0 object-contain md:block lg:w-[164px]"
     />
+  );
+}
+
+/**
+ * Celular (pedido de Visuales Curricular, 2026-12-17): en lugar del logo de
+ * Santa Fe, la simulación del botón de menú de tres rayitas que tiene el
+ * Campus real en celular (Menu Toggle de Elementor). Es maqueta, como
+ * «Formación Continua», «Recursos» y «Blog» en escritorio: no abre nada
+ * (el menú de las secciones está en la barra de abajo), por eso no es un
+ * botón y queda oculto para lectores de pantalla. Mismo icono que «Menú» de
+ * la barra; -mr-3 alinea el borde de las rayitas (el trazo de Lucide deja 4px
+ * de aire a cada lado) con el margen de 16px del encabezado.
+ */
+function MenuSimulado() {
+  return (
+    <span aria-hidden="true" className="-mr-3 grid h-10 w-10 shrink-0 place-items-center text-[#494963] md:hidden">
+      <Menu className="h-6 w-6" />
+    </span>
   );
 }
 
@@ -615,6 +636,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>Blog</span>
           </nav>
           <SantaFeBrand />
+          <MenuSimulado />
         </div>
       </header>
 
