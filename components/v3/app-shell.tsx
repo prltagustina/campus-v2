@@ -179,7 +179,43 @@ const pestanaArea: Record<string, string> = {
   "lenguas-extranjeras": "L. Ext.",
 };
 
+/**
+ * true desde que la sección Formaciones (#formacion) llega a la franja donde
+ * flotan las pestañas (mitad de la pantalla, 120px de alto) hasta el final de
+ * la página: su carrusel va a sangre en celular y las pestañas lo taparían, y
+ * después de Formaciones no vuelven a aparecer (solo si se sube por encima de
+ * esa sección). Pedido de Visuales Curricular, 2026-12-17. Escucha el scroll
+ * en captura porque no scrollea la ventana sino un contenedor del shell; busca
+ * la sección en cada cuadro porque en Artística se vuelve a montar al cambiar
+ * de lenguaje.
+ */
+function useDesdeFormaciones(pathname: string) {
+  const [sobre, setSobre] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const medir = () => {
+      frame = 0;
+      const seccion = document.getElementById("formacion");
+      if (!seccion) return setSobre(false);
+      setSobre(seccion.getBoundingClientRect().top < window.innerHeight / 2 + 60);
+    };
+    const pedir = () => {
+      if (!frame) frame = requestAnimationFrame(medir);
+    };
+    medir();
+    document.addEventListener("scroll", pedir, { capture: true, passive: true });
+    window.addEventListener("resize", pedir);
+    return () => {
+      document.removeEventListener("scroll", pedir, { capture: true });
+      window.removeEventListener("resize", pedir);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+  return sobre;
+}
+
 function AreaFloatingPager({ pathname }: { pathname: string }) {
+  const oculto = useDesdeFormaciones(pathname);
   const items: { slug: string; href: string; name: string; color: string; textColor: string }[] = [
     { slug: "marco-general", href: "/area/marco-general", name: "Marco General", color: MARCO_GENERAL_COLOR, textColor: "#E9E9EE" },
     ...orderedAreas.map((area) => ({ slug: area.slug, href: `/area/${area.slug}`, name: area.name, color: area.color, textColor: areaNavForeground(area) })),
@@ -200,13 +236,15 @@ function AreaFloatingPager({ pathname }: { pathname: string }) {
   // separarla del contenido que pasa por debajo. Alto fijo de 120 px (entra
   // «Marco Gral.», el nombre más largo) con el contenido centrado: antes el
   // alto seguía al texto y cada pestaña medía distinto (72 a 113).
-  const tab = "fixed top-1/2 z-40 flex h-[120px] w-8 -translate-y-1/2 flex-col items-center justify-center gap-1.5 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
+  // Desde Formaciones se esconden hacia su borde (inert: tampoco reciben
+  // foco ni toques mientras tanto) y vuelven solo si se sube por encima.
+  const tab = "fixed top-1/2 z-40 flex h-[120px] w-8 -translate-y-1/2 flex-col items-center justify-center gap-1.5 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] transition-[translate,opacity] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
   return (
-    <nav aria-label="Navegación entre áreas" className="md:hidden">
+    <nav aria-label="Navegación entre áreas" className="md:hidden" inert={oculto}>
       <Link
         href={previous.href}
         aria-label={`Área anterior: ${previous.name}`}
-        className={`${tab} left-0 rounded-r-[9px]`}
+        className={`${tab} left-0 rounded-r-[9px] ${oculto ? "-translate-x-full opacity-0" : ""}`}
         style={{ backgroundColor: previous.color, color: previous.textColor }}
       >
         <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.75} />
@@ -215,7 +253,7 @@ function AreaFloatingPager({ pathname }: { pathname: string }) {
       <Link
         href={next.href}
         aria-label={`Área siguiente: ${next.name}`}
-        className={`${tab} right-0 rounded-l-[9px]`}
+        className={`${tab} right-0 rounded-l-[9px] ${oculto ? "translate-x-full opacity-0" : ""}`}
         style={{ backgroundColor: next.color, color: next.textColor }}
       >
         <span aria-hidden="true" className="whitespace-nowrap [writing-mode:vertical-rl]">{pestanaArea[next.slug]}</span>
