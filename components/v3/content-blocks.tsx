@@ -241,10 +241,10 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
            (antes se superponían al numeral/texto). */}
         {/* Celular: la fila va de borde a borde (el visor con 20px de
            padding, max-md:px-5: al deslizar, los pasos pasan por ahí hasta
-           el borde). Cada paso es una tarjeta blanca, como las de «Cómo está
-           organizada cada área», de 100vw menos 120px: centrada queda a 14px
+           el borde). Cada paso mide 100vw menos 120px: centrado queda a 14px
            de cada flecha (flotan a 10px del borde y miden 36px), sin que la
-           tapen. */}
+           tapen. Cada paso es una tarjeta blanca, como las de «Cómo está
+           organizada cada área», con los mismos tamaños de texto. */}
         <div className="relative md:px-10">
           <CarouselContent className="mt-5 sm:mt-7" viewportClassName="max-md:px-5">
             {steps.map((step, index) => (
@@ -260,12 +260,15 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
                   <span className="font-sans text-7xl font-black leading-none text-[#E4E4E9] sm:text-8xl lg:text-9xl">{String(index + 1).padStart(2, "0")}</span>
                   <div>
                     {step.eyebrow && <p className="v3-eyebrow">{step.eyebrow}</p>}
-                    {/* text-xl font-bold en mobile (antes text-lg font-semibold):
-                       quedaba chico y poco presente al lado de un numeral tan
-                       grande. sm:text-2xl sin tocar. */}
-                    <h3 className="font-sans text-xl font-bold text-[#494963] sm:text-2xl sm:font-semibold">{step.title}</h3>
+                    {/* Celular (2026-12-17, pedido de Visuales Curricular):
+                       dentro de la tarjeta blanca, título de 16px semibold y
+                       párrafos de 15px, los mismos tamaños que las tarjetas
+                       de «Cómo está organizada cada área» (antes 20px bold y
+                       16px quedaban grandes respecto del resto). Desde sm sin
+                       cambios. */}
+                    <h3 className="font-sans text-base font-semibold text-[#494963] sm:text-2xl">{step.title}</h3>
                     {(Array.isArray(step.description) ? step.description : [step.description]).map((paragraph, i) => (
-                      <p key={i} className="mt-3 max-w-xl font-sans text-base leading-relaxed text-[#8B8B99] sm:leading-[1.5]">{paragraph}</p>
+                      <p key={i} className="mt-3 max-w-xl font-sans text-[15px] leading-relaxed text-[#8B8B99] sm:text-base sm:leading-[1.5]">{paragraph}</p>
                     ))}
                     {step.content ? <div className="mt-5 min-h-10">{step.content}</div> : null}
                   </div>
