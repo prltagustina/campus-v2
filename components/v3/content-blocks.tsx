@@ -220,28 +220,39 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
     // propósito, mismo criterio en toda la página - que se vea que sigue
     // contenido más abajo.
     <section className="v3-section !px-0 !pb-0 !pt-5 bg-[#F5F5F7] md:!px-[14px] md:!pb-[14px] md:!pt-6 md:bg-transparent">
-      <div className="rounded-none bg-[#F5F5F7] p-5 md:rounded-2xl md:p-8 lg:p-10">
+      {/* Celular (2026-12-17): mismo carrusel que Formaciones docentes
+         (pedido de Visuales Curricular). Sin padding lateral acá: el título
+         va a 20px (max-md:px-5) y la fila de pasos llega a los bordes de la
+         pantalla. */}
+      <div className="rounded-none bg-[#F5F5F7] py-5 md:rounded-2xl md:p-8 lg:p-10">
       {/* Sin loop: al llegar al último paso, "Siguiente" se deshabilita en
          vez de volver al primero — mismo criterio en todos los carruseles
-         del sitio. */}
-      <Carousel opts={{ loop: false }}>
-        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] sm:text-3xl lg:text-4xl">{title}</h2>
+         del sitio. align "center" (el de Embla por defecto) con trimSnaps:
+         en celular el primer paso arranca alineado con el título, los del
+         medio quedan centrados entre Anterior y Siguiente y el último
+         termina a 20px del borde. En desktop cada paso ocupa todo el ancho. */}
+      <Carousel opts={{ loop: false, align: "center" }}>
+        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] max-md:px-5 sm:text-3xl lg:text-4xl">{title}</h2>
         {/* Anterior/Siguiente sobre el propio paso (no arriba, junto al
            título): "relative" acá adentro, no en el <Carousel>, para que se
            centren contra el contenido del paso y no contra todo el bloque
            (que de otro modo incluye los StepperDots de abajo). md:px-10:
            margen propio para las flechas, afuera del contenido del paso
            (antes se superponían al numeral/texto). */}
-        {/* max-md:px-7: en mobile las flechas flotan a los costados del
-           paso, que es todo texto - ese margen evita que lo tapen. */}
-        <div className="relative max-md:px-7 md:px-10">
-          <CarouselContent className="mt-5 sm:mt-7">
+        {/* Celular: la fila va de borde a borde (el visor con 20px de
+           padding, max-md:px-5: al deslizar, los pasos pasan por ahí hasta
+           el borde). Cada paso es una tarjeta blanca, como las de «Cómo está
+           organizada cada área», de 100vw menos 120px: centrada queda a 14px
+           de cada flecha (flotan a 10px del borde y miden 36px), sin que la
+           tapen. */}
+        <div className="relative md:px-10">
+          <CarouselContent className="mt-5 sm:mt-7" viewportClassName="max-md:px-5">
             {steps.map((step, index) => (
-              <CarouselItem key={index} className="basis-full">
+              <CarouselItem key={index} className="basis-[calc(100vw-104px)] md:basis-full">
                 {/* gap-2 en mobile (antes gap-4): el título quedaba lejos
                    del numeral. sm:gap-8 sin tocar (ahí ya se usa como
                    separación horizontal desde md). */}
-                <div className="grid gap-2 sm:gap-8 md:grid-cols-[.4fr_1.6fr] md:items-center">
+                <div className="grid gap-2 max-md:h-full max-md:rounded-lg max-md:bg-white max-md:p-[18px] sm:gap-8 md:grid-cols-[.4fr_1.6fr] md:items-center">
                   {/* Un paso más grande en cada breakpoint (antes
                      text-6xl/7xl/8xl): pedido explícito, sin romper el
                      layout - la columna del numeral (.4fr) y el gap ya le
@@ -262,7 +273,7 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselArrows prevLabel="Paso anterior" nextLabel="Paso siguiente" />
+          <CarouselArrows prevLabel="Paso anterior" nextLabel="Paso siguiente" mobileLeftClassName="left-2.5" mobileRightClassName="right-2.5" />
         </div>
         <CarouselDots className="mt-6" />
       </Carousel>
