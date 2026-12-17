@@ -85,11 +85,17 @@ export function ProcesoFotosCarousel({ photos }: { photos: ProcesoFoto[] }) {
                       loading={index === 0 ? "eager" : "lazy"}
                     />
                   </div>
-                  <figcaption className="mt-2.5">
-                    <span className="block text-[10px] font-bold uppercase tracking-[.14em] text-[#494963]/35">
+                  {/* Pie de foto un poco más grande (2026-12-17, pedido de
+                     Visuales Curricular), con los tamaños del resto de la
+                     sección: la fecha en 12px como el rótulo de cada año
+                     («Consolidación») y el título en 14px / 16px desde md,
+                     como el párrafo del año (antes 10px y 12px / 14px desde
+                     sm). */}
+                  <figcaption className="mt-3">
+                    <span className="block text-xs font-bold uppercase tracking-[.14em] text-[#494963]/35">
                       {photo.date}
                     </span>
-                    <span className="mt-1 block text-xs font-bold leading-snug text-[#494963] sm:text-sm">{photo.title}</span>
+                    <span className="mt-1 block text-sm font-bold leading-snug text-[#494963] md:text-base">{photo.title}</span>
                   </figcaption>
                 </figure>
               </CarouselItem>
