@@ -31,13 +31,15 @@ export function FormacionesSection({
     // plano contra el borde del carrusel (el viewport con overflow-hidden
     // recortaba justo ahí). md:-ml-1 compensa el padding para que la
     // primera tarjeta arranque en el mismo lugar de siempre (al ras).
-    // Celular (2026-12-17): carrusel a sangre. El visor va de borde a borde
-    // de la pantalla con 16px de padding (max-md:px-4, el margen del resto
-    // del área): en reposo cada tarjeta queda alineada con el título, y al
-    // deslizar pasan por ese padding hasta el borde (overflow-hidden recorta
-    // en el borde del padding, no del contenido). Embla mide el ancho en el
-    // riel, así que la última tarjeta también se detiene a 16px del borde.
-    <CarouselContent className="items-stretch pb-3" viewportClassName="-mb-3 max-md:px-4 md:-ml-1 md:px-1">
+    // Celular (2026-12-17): carrusel a sangre y cada tarjeta centrada entre
+    // Anterior y Siguiente (pedido de Visuales Curricular). El visor va de
+    // borde a borde de la pantalla; su padding de 40px (max-md:px-10) fija
+    // el ancho de la tarjeta para que quede a 14px de cada botón (que flotan
+    // a 10px del borde y miden 36px), sin taparla. Al deslizar, las
+    // tarjetas pasan por ese padding hasta el borde (overflow-hidden recorta
+    // en el borde del padding, no del contenido) y las vecinas asoman por
+    // los dos costados, debajo de los botones.
+    <CarouselContent className="items-stretch pb-3" viewportClassName="-mb-3 max-md:px-10 md:-ml-1 md:px-1">
       {items.map((item) => <CarouselItem key={item.id} className="basis-[88%] sm:basis-1/2 xl:basis-1/3">
         {/* shadow chica (mismo criterio que los chips de EIB/Familias/Marco
            General, ResourceRow), no la sombra grande que traía antes: esas
@@ -72,7 +74,15 @@ export function FormacionesSection({
        del borde de las tarjetas del carrusel de abajo (que tampoco tienen
        padding propio, solo el inset de 14px de la section exterior). */}
     {items.length ? (
-      <Carousel opts={{ align: "start", containScroll: "trimSnaps" }} className="w-full" aria-label={`Formaciones docentes de ${contextName}`}>
+      // Celular: align "center" y sin containScroll, así también la primera
+      // y la última tarjeta quedan centradas entre los botones (con
+      // trimSnaps se pegarían al costado). Desde md, como siempre:
+      // alineadas al inicio.
+      <Carousel
+        opts={{ align: "start", containScroll: "trimSnaps", breakpoints: { "(max-width: 767px)": { align: "center", containScroll: false } } }}
+        className="w-full"
+        aria-label={`Formaciones docentes de ${contextName}`}
+      >
         {/* Anterior/Siguiente arriba, junto al título (no a los costados de
            las tarjetas): así las tarjetas vuelven a arrancar al ras del
            borde, alineadas con "Docencia" de Itinerarios, en vez de quedar
