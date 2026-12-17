@@ -388,7 +388,7 @@ function LenguasExtranjerasRepository({ area }: { area: Area }) {
           ariaLabel="Idiomas de Lenguas Extranjeras"
           panelId="idioma-recursos-panel"
           idPrefix="idioma-tab"
-          className="max-md:-mx-10 max-md:px-10"
+          className="max-md:-mx-4 max-md:px-4"
         />
       </div>
 

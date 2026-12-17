@@ -163,8 +163,9 @@ function SantaFeBrand() {
  * 2026-12-15): pestañas a los costados con el nombre corto y el color de
  * cada área, como en el boceto de Cami; reemplazan al bloque «Estás en /
  * Anterior / Siguiente» del final de la página, que en celular se perdía.
- * Flotan a media altura, a mano mientras se scrollea. Todas del mismo alto,
- * sea largo o corto el nombre (2026-12-16).
+ * Flotan a media altura, solo mientras se ve la primera sección (ver
+ * useFueraDePrimeraSeccion). Todas del mismo alto, sea largo o corto el
+ * nombre (2026-12-16).
  */
 const pestanaArea: Record<string, string> = {
   "marco-general": "Marco Gral.",
@@ -180,24 +181,25 @@ const pestanaArea: Record<string, string> = {
 };
 
 /**
- * true desde que la sección Formaciones (#formacion) llega a la franja donde
- * flotan las pestañas (mitad de la pantalla, 120px de alto) hasta el final de
- * la página: su carrusel va a sangre en celular y las pestañas lo taparían, y
- * después de Formaciones no vuelven a aparecer (solo si se sube por encima de
- * esa sección). Pedido de Visuales Curricular, 2026-12-17. Escucha el scroll
- * en captura porque no scrollea la ventana sino un contenedor del shell; busca
+ * true cuando la primera sección (#documento, la portada del documento del
+ * área o de Marco General) ya no ocupa la franja donde flotan las pestañas
+ * (mitad de la pantalla, 120px de alto): las pestañas se ven solo sobre esa
+ * sección y desaparecen al seguir bajando, así no tapan el resto del
+ * contenido, que vuelve a su margen de 16px. Vuelven al subir hasta la
+ * portada. Pedido de Visuales Curricular, 2026-12-17. Escucha el scroll en
+ * captura porque no scrollea la ventana sino un contenedor del shell; busca
  * la sección en cada cuadro porque en Artística se vuelve a montar al cambiar
  * de lenguaje.
  */
-function useDesdeFormaciones(pathname: string) {
-  const [sobre, setSobre] = useState(false);
+function useFueraDePrimeraSeccion(pathname: string) {
+  const [fuera, setFuera] = useState(false);
   useEffect(() => {
     let frame = 0;
     const medir = () => {
       frame = 0;
-      const seccion = document.getElementById("formacion");
-      if (!seccion) return setSobre(false);
-      setSobre(seccion.getBoundingClientRect().top < window.innerHeight / 2 + 60);
+      const seccion = document.getElementById("documento");
+      if (!seccion) return setFuera(false);
+      setFuera(seccion.getBoundingClientRect().bottom < window.innerHeight / 2 + 60);
     };
     const pedir = () => {
       if (!frame) frame = requestAnimationFrame(medir);
@@ -211,11 +213,11 @@ function useDesdeFormaciones(pathname: string) {
       if (frame) cancelAnimationFrame(frame);
     };
   }, [pathname]);
-  return sobre;
+  return fuera;
 }
 
 function AreaFloatingPager({ pathname }: { pathname: string }) {
-  const oculto = useDesdeFormaciones(pathname);
+  const oculto = useFueraDePrimeraSeccion(pathname);
   const items: { slug: string; href: string; name: string; color: string; textColor: string }[] = [
     { slug: "marco-general", href: "/area/marco-general", name: "Marco General", color: MARCO_GENERAL_COLOR, textColor: "#E9E9EE" },
     ...orderedAreas.map((area) => ({ slug: area.slug, href: `/area/${area.slug}`, name: area.name, color: area.color, textColor: areaNavForeground(area) })),
@@ -236,8 +238,8 @@ function AreaFloatingPager({ pathname }: { pathname: string }) {
   // separarla del contenido que pasa por debajo. Alto fijo de 120 px (entra
   // «Marco Gral.», el nombre más largo) con el contenido centrado: antes el
   // alto seguía al texto y cada pestaña medía distinto (72 a 113).
-  // Desde Formaciones se esconden hacia su borde (inert: tampoco reciben
-  // foco ni toques mientras tanto) y vuelven solo si se sube por encima.
+  // Pasada la primera sección se esconden hacia su borde (inert: tampoco
+  // reciben foco ni toques mientras tanto) y vuelven al subir hasta ella.
   const tab = "fixed top-1/2 z-40 flex h-[120px] w-8 -translate-y-1/2 flex-col items-center justify-center gap-1.5 text-xs font-bold tracking-[-.01em] shadow-[0_4px_14px_rgba(37,37,58,.18)] transition-[translate,opacity] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#494963] focus-visible:ring-offset-2";
   return (
     <nav aria-label="Navegación entre áreas" className="md:hidden" inert={oculto}>

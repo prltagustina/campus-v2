@@ -27,15 +27,12 @@ export function OrganizationCompact() {
     // !pt-5/md:!pt-6 (antes !pt-8/md:!pt-10): menos aire entre secciones a
     // propósito, mismo criterio en toda la página.
     <section className="v3-section !px-0 !pb-0 !pt-5 bg-[#F5F5F7] md:!px-[14px] md:!pb-[14px] md:!pt-6 md:bg-transparent">
-      {/* pl-10/pr-10 en celular (antes pl-5/pr-5): 40px, como el resto de
-         Marco General, para que las pestañas de área anterior/siguiente no
-         tapen el título ni la primera tarjeta. */}
-      <div className="rounded-none bg-[#F5F5F7] pb-9 pl-10 pt-5 md:rounded-2xl md:p-8 lg:p-10">
+      <div className="rounded-none bg-[#F5F5F7] pb-9 pl-5 pt-5 md:rounded-2xl md:p-8 lg:p-10">
         {/* Sin loop: al llegar a la última tarjeta, "Siguiente" se deshabilita
            en vez de volver a la primera — mismo criterio en todos los
            carruseles del sitio. */}
         <Carousel opts={{ align: "start", containScroll: false, loop: false }}>
-          <div className="pr-10 md:pr-0">
+          <div className="pr-5 md:pr-0">
             <h2 className="font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.02em] text-[#494963] sm:text-3xl lg:text-4xl">Cómo está<br />organizada cada área</h2>
             {/* text-sm sm:text-base lg:text-lg (antes text-base fijo):
                mismo tamaño que el resto de los subtítulos de esta vista
