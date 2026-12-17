@@ -32,12 +32,12 @@ export function FormacionesSection({
     // recortaba justo ahí). md:-ml-1 compensa el padding para que la
     // primera tarjeta arranque en el mismo lugar de siempre (al ras).
     // Celular (2026-12-17): carrusel a sangre. El visor va de borde a borde
-    // de la pantalla con 40px de padding (max-md:px-10): en reposo cada
-    // tarjeta queda alineada con el título, y al deslizar pasan por esos
-    // 40px hasta el borde (overflow-hidden recorta en el borde del padding,
-    // no del contenido). Embla mide el ancho en el riel, así que la última
-    // tarjeta también se detiene a 40px del borde derecho.
-    <CarouselContent className="items-stretch pb-3" viewportClassName="-mb-3 max-md:px-10 md:-ml-1 md:px-1">
+    // de la pantalla con 16px de padding (max-md:px-4, el margen del resto
+    // del área): en reposo cada tarjeta queda alineada con el título, y al
+    // deslizar pasan por ese padding hasta el borde (overflow-hidden recorta
+    // en el borde del padding, no del contenido). Embla mide el ancho en el
+    // riel, así que la última tarjeta también se detiene a 16px del borde.
+    <CarouselContent className="items-stretch pb-3" viewportClassName="-mb-3 max-md:px-4 md:-ml-1 md:px-1">
       {items.map((item) => <CarouselItem key={item.id} className="basis-[88%] sm:basis-1/2 xl:basis-1/3">
         {/* shadow chica (mismo criterio que los chips de EIB/Familias/Marco
            General, ResourceRow), no la sombra grande que traía antes: esas
@@ -66,7 +66,7 @@ export function FormacionesSection({
   );
 
   return <section id="formacion">
-    {/* px-10 md:px-0: en celular el título a 40px, como el resto del área
+    {/* px-4 md:px-0: en celular el título a 16px, como el resto del área
        (la section exterior no tiene padding porque el carrusel va a sangre).
        A partir de md, cero padding propio, para que el título quede al ras
        del borde de las tarjetas del carrusel de abajo (que tampoco tienen
@@ -77,7 +77,7 @@ export function FormacionesSection({
            las tarjetas): así las tarjetas vuelven a arrancar al ras del
            borde, alineadas con "Docencia" de Itinerarios, en vez de quedar
            con el margen que necesitaban las flechas a los lados. */}
-        <header className="mb-6 flex items-end justify-between gap-4 px-10 md:px-0 md:mb-8">
+        <header className="mb-6 flex items-end justify-between gap-4 px-4 md:px-0 md:mb-8">
           <div className="max-w-2xl md:pr-8">
             <h2 className="font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">Formaciones docentes</h2>
             <p className="mt-2 text-sm sm:text-base lg:text-lg text-[#494963]/50">Cursos y trayectos de formación vinculados con {contextName}.</p>
@@ -95,7 +95,7 @@ export function FormacionesSection({
         </div>
       </Carousel>
     ) : (
-      <header className="mb-6 max-w-2xl px-10 md:px-0 md:pr-24 md:mb-8">
+      <header className="mb-6 max-w-2xl px-4 md:px-0 md:pr-24 md:mb-8">
         <h2 className="font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">Formaciones docentes</h2>
         <p className="mt-2 text-sm sm:text-base lg:text-lg text-[#494963]/50">Cursos y trayectos de formación vinculados con {contextName}.</p>
       </header>

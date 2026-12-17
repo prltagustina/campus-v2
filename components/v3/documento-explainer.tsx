@@ -37,9 +37,9 @@ export function DocumentoExplainer({ titulo, descripcion, portadaSrc, pdfUrl, ac
     // 20px a los costados, redondeada; abajo, los 32px del pt-8 de la
     // sección siguiente). Antes iba de borde a borde, pegada a la barra de
     // arriba. Desktop sin cambios (arranca a la altura de la botonera).
-    // A diferencia del resto del área, no se corre a 40px: el ancho de la
-    // tarjeta queda como está, y su texto (px-6 adentro, a 44px del borde)
-    // ya no queda debajo de las pestañas de área anterior/siguiente.
+    // Su texto (px-6 adentro, a 44px del borde) no queda debajo de las
+    // pestañas de área anterior/siguiente, que se ven solo sobre esta
+    // primera sección.
     <section className={`v3-section !px-5 !pb-0 ${sinAireArriba ? "!pt-0" : "!pt-6"} md:!pl-[14px] md:!pr-[14px] md:!pt-0`}>
       {/* mx-auto max-w-4xl adentro (ver más abajo): en pantallas muy anchas
          (el aside/rail son angostos, la tarjeta ocupa casi todo el ancho)

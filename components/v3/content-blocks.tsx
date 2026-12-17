@@ -225,11 +225,7 @@ export function DocumentoStepper({ title, steps }: { title: React.ReactNode; ste
          vez de volver al primero — mismo criterio en todos los carruseles
          del sitio. */}
       <Carousel opts={{ loop: false }}>
-        {/* max-md:px-5: en celular el título queda a 40px del borde, como
-           los demás títulos de Marco General, así no lo tapan las pestañas
-           de área anterior/siguiente (el texto del paso ya va a 48px por el
-           margen de las flechas). */}
-        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] max-md:px-5 sm:text-3xl lg:text-4xl">{title}</h2>
+        <h2 className="max-w-sm font-sans text-2xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#494963] sm:text-3xl lg:text-4xl">{title}</h2>
         {/* Anterior/Siguiente sobre el propio paso (no arriba, junto al
            título): "relative" acá adentro, no en el <Carousel>, para que se
            centren contra el contenido del paso y no contra todo el bloque

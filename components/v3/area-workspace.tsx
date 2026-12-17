@@ -122,19 +122,17 @@ function ArtisticLanguageTabs({
 function AreaVideoPresentation({ videoId, title }: { videoId: string; title: string }) {
   return (
     <section aria-labelledby={`video-${videoId}-title`}>
-      {/* px-10/md:px-[14px]: mismo inset que VideoEmbed de acá abajo (su propio
+      {/* px-4/md:px-[14px]: mismo inset que VideoEmbed de acá abajo (su propio
          v3-section, con ese mismo padding) — el título tiene que quedar al
-         ras de su borde, no más adentro. En celular, 40px como todo el
-         contenido del área: deja libres las pestañas de área anterior/
-         siguiente (32px). pt-5/md:pt-6 (antes pt-8/md:pt-10): mismo espacio que
+         ras de su borde, no más adentro. pt-5/md:pt-6 (antes pt-8/md:pt-10): mismo espacio que
          separa a Materiales de Formaciones (ver más abajo), para que las
          tres secciones queden parejas entre sí. */}
-      <div className="mb-6 px-10 md:px-[14px] pt-8 md:mb-8 md:pt-10">
+      <div className="mb-6 px-4 md:px-[14px] pt-8 md:mb-8 md:pt-10">
         <h2 id={`video-${videoId}-title`} className="font-display text-2xl font-semibold tracking-[-.03em] text-[#494963] sm:text-3xl lg:text-4xl">
           Presentación audiovisual
         </h2>
       </div>
-      <VideoEmbed videoId={videoId} title={title} className="!px-10 !pb-4 md:!px-[14px] md:!pb-[14px]" />
+      <VideoEmbed videoId={videoId} title={title} />
     </section>
   );
 }
@@ -156,11 +154,9 @@ export function AreaWorkspace({ area }: { area: Area }) {
   };
 
   return <div className="bg-white">
-    {/* Celular: todo el contenido arranca a 40px de cada borde (max-md:px-6
-       en Materiales, que trae px-4 propio; px-10 en el resto; Formaciones
-       pone sus 40px adentro porque su carrusel va a sangre),
-       así las pestañas de área anterior/siguiente (32px, flotan a media
-       altura) no tapan textos. Pedido de Visuales Curricular, 2026-12-16.
+    {/* Celular: el contenido vuelve a su margen de 16px (el de 40px era
+       para que no lo taparan las pestañas de área anterior/siguiente, que
+       desde el 2026-12-17 se ven solo sobre la primera sección).
        pb-4/md:pb-6: aire propio después del último bloque (Video u
        Organización). Sin space-y acá: cada sección ya trae su propio
        pt-5/md:pt-6 (antes pt-8/md:pt-10; o su pb, en el caso de los tabs) — un space-y sumaba
@@ -195,7 +191,7 @@ export function AreaWorkspace({ area }: { area: Area }) {
             </div>
 
             {selectedArtistic ? (
-              <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><MaterialesSection area={area} artisticLanguage={selectedArtistic.name} /></section>
+              <section className="pt-8 md:px-[14px] md:pt-10"><MaterialesSection area={area} artisticLanguage={selectedArtistic.name} /></section>
             ) : null}
             {hasSelectedArtisticTrainings ? (
               <section className="pt-8 md:px-[14px] md:pt-10"><FormacionesSection area={area} artisticLanguage={selectedArtistic?.name} /></section>
@@ -221,7 +217,7 @@ export function AreaWorkspace({ area }: { area: Area }) {
              aire entre Materiales/Formaciones/Presentación que entre
              Documento y Materiales. Mismo valor en las tres (pt-5/md:pt-6, antes pt-8/md:pt-10,
              ver AreaVideoPresentation) para que el ritmo sea parejo. */}
-          <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><MaterialesSection area={area} /></section>
+          <section className="pt-8 md:px-[14px] md:pt-10"><MaterialesSection area={area} /></section>
           {/* Sin contenedor gris propio: mismo wrapper que Itinerarios, para
              que el título quede alineado con el resto de la vista. En celular
              sin padding: el carrusel va a sangre (ver FormacionesSection). */}
