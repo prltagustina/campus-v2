@@ -157,7 +157,8 @@ export function AreaWorkspace({ area }: { area: Area }) {
 
   return <div className="bg-white">
     {/* Celular: todo el contenido arranca a 40px de cada borde (max-md:px-6
-       en Materiales y Formaciones, que traen px-4 propio; px-10 en el resto),
+       en Materiales, que trae px-4 propio; px-10 en el resto; Formaciones
+       pone sus 40px adentro porque su carrusel va a sangre),
        así las pestañas de área anterior/siguiente (32px, flotan a media
        altura) no tapan textos. Pedido de Visuales Curricular, 2026-12-16.
        pb-4/md:pb-6: aire propio después del último bloque (Video u
@@ -197,7 +198,7 @@ export function AreaWorkspace({ area }: { area: Area }) {
               <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><MaterialesSection area={area} artisticLanguage={selectedArtistic.name} /></section>
             ) : null}
             {hasSelectedArtisticTrainings ? (
-              <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><FormacionesSection area={area} artisticLanguage={selectedArtistic?.name} /></section>
+              <section className="pt-8 md:px-[14px] md:pt-10"><FormacionesSection area={area} artisticLanguage={selectedArtistic?.name} /></section>
             ) : null}
 
             {selectedArtistic && selectedArtisticMedia ? (
@@ -222,8 +223,9 @@ export function AreaWorkspace({ area }: { area: Area }) {
              ver AreaVideoPresentation) para que el ritmo sea parejo. */}
           <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><MaterialesSection area={area} /></section>
           {/* Sin contenedor gris propio: mismo wrapper que Itinerarios, para
-             que el título quede alineado con el resto de la vista. */}
-          <section className="pt-8 max-md:px-6 md:px-[14px] md:pt-10"><FormacionesSection area={area} /></section>
+             que el título quede alineado con el resto de la vista. En celular
+             sin padding: el carrusel va a sangre (ver FormacionesSection). */}
+          <section className="pt-8 md:px-[14px] md:pt-10"><FormacionesSection area={area} /></section>
           {videos[area.slug] ? (
             <div id="video">
               <AreaVideoPresentation videoId={videos[area.slug]} title={`Diseño Curricular Educación Primaria: ${area.name}`} />
