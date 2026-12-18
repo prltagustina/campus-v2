@@ -1,7 +1,7 @@
 /**
  * Réplica del Campus actual (WordPress + Elementor), independiente de V3.
  *
- * Arma en public/campus-actual/ dos páginas estáticas:
+ * Arma en public/campus-actual/ tres páginas estáticas:
  * - /campus-actual/modo-secundaria: la primera sección de Modo Secundaria
  *   tal como está hoy en el Campus (mismo HTML y CSS de Elementor, sin los
  *   scripts del sitio), con el banner nuevo de «Planificación 2027» en el
@@ -11,12 +11,19 @@
  *   hecha clonando bloques que ya usa Modo Secundaria (título con degradé,
  *   tarjeta con pestañas, acordeón, fila de documento con «Descargar PDF» y
  *   la lista de descargas de «Técnicas Profesionales»), para que el equipo
- *   de Elementor la pueda replicar con los mismos widgets.
+ *   de Elementor la pueda replicar con los mismos widgets. Los dos grupos
+ *   van uno debajo del otro (cada uno es el widget de pestañas con una sola
+ *   pestaña) y los documentos empiezan cerrados, con su tapa chiquita en el
+ *   título.
+ * - /campus-actual/plan-provincial-de-matematica: la portada del Plan y la
+ *   tarjeta de Educación Secundaria, con «Matemáticas en articulación»
+ *   sumado en Materiales › 1er. Año. Inicial y Primaria se sacan; solo
+ *   funcionan las pestañas, los acordeones y «Volver».
  *
  * Las imágenes del contenido siguen en el servidor del Campus; el CSS y la
  * fuente Inter se copian acá (el Campus no permite cargar sus fuentes desde
- * otro dominio). El contenido de Planificación 2027 está en
- * ./planificacion-2027.mjs.
+ * otro dominio). El contenido de Planificación 2027 y lo que se suma al Plan
+ * están en ./planificacion-2027.mjs.
  *
  * Uso (necesita Playwright, por ejemplo el de la caché de npx):
  *   PLAYWRIGHT_DIR=/ruta/a/node_modules node scripts/campus-actual/armar.mjs
@@ -24,13 +31,16 @@
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
-import { PLANIFICACION_2027 } from "./planificacion-2027.mjs";
+import { PLANIFICACION_2027, PLAN_MATEMATICA } from "./planificacion-2027.mjs";
 
 const require = createRequire(path.join(process.env.PLAYWRIGHT_DIR ?? "/Users/agustinaperalta/.npm/_npx/e41f203b7505f1fb/node_modules", "/"));
 const { chromium } = require("playwright");
 
 const ORIGEN = "https://campuseducativo.santafe.edu.ar";
-const PAGINA = `${ORIGEN}/programas/modo-secundaria/`;
+const PAGINAS = {
+  modo: `${ORIGEN}/programas/modo-secundaria/`,
+  plan: `${ORIGEN}/plan-provincial-de-matematica/`,
+};
 const RUTA = "/campus-actual";
 const SALIDA = path.join(process.cwd(), "public", "campus-actual");
 const DIR = { css: path.join(SALIDA, "assets", "css"), fuentes: path.join(SALIDA, "assets", "fonts"), img: path.join(SALIDA, "assets", "img") };
@@ -76,7 +86,7 @@ const recortarInter = (css) =>
     .map(([bloque]) => bloque)
     .join("\n");
 
-async function copiarCss(html) {
+async function copiarCss(html, pagina) {
   const enlaces = [...html.matchAll(/<link\b[^>]*rel=['"]stylesheet['"][^>]*>/gi)];
   for (const [etiqueta] of enlaces) {
     const href = decodificar(etiqueta.match(/href=['"]([^'"]+)['"]/)[1]);
@@ -91,7 +101,7 @@ async function copiarCss(html) {
   // Hojas incrustadas: mismas reglas para sus url().
   for (const [bloque] of html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/gi)) {
     if (!bloque.includes("url(")) continue;
-    html = html.replace(bloque, await resolverUrls(bloque, PAGINA));
+    html = html.replace(bloque, await resolverUrls(bloque, pagina));
   }
   return html;
 }
@@ -170,8 +180,8 @@ async function generarImagenes(navegador) {
     await pagina.screenshot({ path: path.join(DIR.img, archivo), clip: { x: 0, y: 0, width: ancho, height: alto } });
   };
   await exportar(htmlBanner(fuentes), 768, 384, "banner_planificacion_2027.png");
-  for (const pestana of PLANIFICACION_2027.pestanas)
-    for (const doc of pestana.documentos) await exportar(htmlTapa(fuentes, doc.tapa), 212, 300, doc.tapa.archivo);
+  for (const grupo of PLANIFICACION_2027.grupos)
+    for (const doc of grupo.documentos) await exportar(htmlTapa(fuentes, doc.tapa), 212, 300, doc.tapa.archivo);
   await pagina.close();
 }
 
@@ -199,16 +209,34 @@ document.querySelectorAll('details.e-n-accordion-item').forEach(function(d){d.ad
 const ESTILO = `body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>.elementor-location-single{flex:1 0 auto}
 [data-elementor-type="header"],[data-elementor-type="header"] *,.elementor-widget-ucaddon_ajax_search,.elementor-widget-ucaddon_ajax_search *{pointer-events:none}`;
-// Solo en Planificación 2027, equivalentes a ajustes del widget en Elementor:
-// la tapa no se achica con títulos largos y, en celular, las pestañas bajan a
-// otra línea en vez de cortarse (Pestañas anidadas › «Desplazamiento
-// horizontal»: no).
+// «Volver» (ver sumarVolver): el botón de «Descargar PDF» sin borde ni fondo,
+// alineado a la izquierda y separado de lo que sigue. Lo usan las dos
+// páginas internas.
+const V = "body .elementor .elementor-element.campus-actual-volver";
+const ESTILO_VOLVER = `${V}{width:100%;margin-bottom:24px;margin-block-end:24px}.campus-actual-volver .elementor-button-wrapper{text-align:left}
+${V} .elementor-button,${V} .elementor-button:hover,${V} .elementor-button:focus{background-color:transparent;border:0;padding:0;width:auto;color:#E32153;fill:#E32153}
+${V} .elementor-button:hover svg,${V} .elementor-button:focus svg{fill:#E32153}
+${V} .elementor-button:hover .elementor-button-text{text-decoration:underline;text-underline-offset:3px}
+${V} .elementor-button{font-family:Inter,sans-serif;font-size:.9rem;font-weight:500;line-height:1}${V} .elementor-button-content-wrapper{gap:10px}`;
+// Solo en Planificación 2027, equivalentes a ajustes de los widgets en
+// Elementor: la tapa no se achica con títulos largos; el segundo grupo se
+// separa del primero; el título de cada grupo es una pestaña única, que no se
+// cliquea; la tapa chiquita va a la izquierda del título de cada acordeón; en
+// celular, el título del grupo baja a otra línea en vez de cortarse
+// (Pestañas anidadas › «Desplazamiento horizontal»: no).
 const ESTILO_PLANIFICACION = `.elementor-element-b7835c5{flex-shrink:0}
-body .elementor-18138 .elementor-element.campus-actual-volver{width:100%;margin-bottom:24px;margin-block-end:24px}.campus-actual-volver .elementor-button-wrapper{text-align:left}
-body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button,body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:hover,body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:focus{background-color:transparent;border:0;padding:0;width:auto;color:#E32153;fill:#E32153}
-body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:hover svg,body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:focus svg{fill:#E32153}
-body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:hover .elementor-button-text{text-decoration:underline;text-underline-offset:3px}
+.elementor-element-9abf152+.elementor-element-9abf152{margin-top:24px}
+.elementor-element-9abf152 .e-n-tab-title{pointer-events:none;cursor:default}
+.elementor-element-9abf152 .e-n-accordion-item-title-header{display:flex;align-items:center;gap:14px}
+.campus-actual-tapa-icono{flex:none;display:block;width:30px;height:auto;aspect-ratio:212/300;border:1px solid #E3E1EA;border-radius:2px}
 @media (max-width:767px){.elementor-element-9abf152 .e-n-tabs-heading{flex-wrap:wrap;overflow-x:visible}}`;
+// Solo en el Plan de Matemática: «Volver» va arriba a la izquierda de la
+// portada, en el aire que ya tiene sobre la imagen (en celular, donde la
+// portada es una columna, queda primero); la tapa del documento nuevo no se
+// achica con su título largo.
+const P = "body .elementor .elementor-element.elementor-element-7f4a2ec3";
+const ESTILO_PLAN = `@media (min-width:768px){${P}>.e-con-inner{position:relative}${P} .elementor-element.campus-actual-volver{position:absolute;top:20px;left:0;width:auto;margin:0}}
+.elementor-element-994a9d7{flex-shrink:0}`;
 
 /** Limpieza común: lo que sin los scripts del sitio quedaría oculto o roto. */
 function limpiar(RUTA_MODO) {
@@ -299,8 +327,34 @@ function soloPrimeraSeccion() {
   [...contenido.children].forEach((hijo) => hijo !== primera && hijo.remove());
 }
 
+/**
+ * «Volver»: el Campus no tiene botón para volver en sus páginas internas (solo
+ * el menú). Se suma con el mismo widget de botón que «Descargar PDF» (`modelo`),
+ * con flecha, justo antes de `antes`. Va antes de los demás pasos, mientras el
+ * modelo sigue en la página.
+ */
+function sumarVolver({ modelo, antes, ruta, texto }) {
+  const original = document.querySelector(`[data-id="${modelo}"]`);
+  const referencia = document.querySelector(antes);
+  if (!original || !referencia) throw new Error(`No encontré dónde poner «${texto}»`);
+  const volver = original.cloneNode(true);
+  // Sin data-id, para que los otros pasos no lo confundan con el original (los
+  // estilos de Elementor van por la clase elementor-element-…, que se queda).
+  volver.removeAttribute("data-id");
+  volver.removeAttribute("data-ce-share");
+  volver.classList.remove("elementor-align-right", "elementor-mobile-align-left", "elementor-widget-mobile__width-inherit");
+  volver.classList.add("campus-actual-volver");
+  const enlace = volver.querySelector("a.elementor-button");
+  enlace.setAttribute("href", ruta);
+  enlace.removeAttribute("target");
+  enlace.removeAttribute("download");
+  enlace.querySelector(".elementor-button-text").textContent = texto;
+  enlace.querySelector(".elementor-button-icon").innerHTML = '<svg aria-hidden="true" class="e-font-icon-svg e-fas-arrow-left" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"></path></svg>';
+  referencia.parentElement.insertBefore(volver, referencia);
+}
+
 /** Planificación 2027: deja solo el bloque del Plan de Matemática y lo rellena. */
-function armarPlanificacion({ C, RUTA, RUTA_MODO }) {
+function armarPlanificacion({ C, RUTA }) {
   const $ = (sel, raiz = document) => {
     const n = raiz.querySelector(sel);
     if (!n) throw new Error(`No encontré ${sel}`);
@@ -322,7 +376,6 @@ function armarPlanificacion({ C, RUTA, RUTA_MODO }) {
     filaEnlace: $('[data-id="95571d7"]').cloneNode(true),
     subtitulo: subtitulo.cloneNode(true),
     iconoDescarga: $('[data-id="2df8283"] .elementor-button-icon svg').cloneNode(true),
-    boton: $('[data-id="2df8283"]').cloneNode(true),
   };
 
   const contenido = $('[data-elementor-type="wp-page"]');
@@ -334,22 +387,6 @@ function armarPlanificacion({ C, RUTA, RUTA_MODO }) {
   textoDe($(".ue_gradient_text", titulo), C.tituloDegrade);
   textoDe($('[data-id="c17ecc4"] .elementor-heading-title', bloque), C.bajada);
 
-  // «Volver a Modo Secundaria»: el Campus no tiene botón para volver en sus
-  // páginas internas (solo el menú); se suma con el mismo widget de botón que
-  // «Descargar PDF», alineado a la izquierda y con flecha.
-  const volver = modelos.boton;
-  volver.classList.remove("elementor-align-right", "elementor-mobile-align-left", "elementor-widget-mobile__width-inherit");
-  volver.classList.add("campus-actual-volver");
-  const enlaceVolver = $("a.elementor-button", volver);
-  enlaceVolver.setAttribute("href", RUTA_MODO);
-  enlaceVolver.removeAttribute("target");
-  enlaceVolver.removeAttribute("download");
-  textoDe($(".elementor-button-text", enlaceVolver), "Volver a Modo Secundaria");
-  $(".elementor-button-icon", enlaceVolver).innerHTML = '<svg aria-hidden="true" class="e-font-icon-svg e-fas-arrow-left" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"></path></svg>';
-  const tituloWidget = $('[data-id="91ebc95"]', bloque);
-  tituloWidget.parentElement.insertBefore(volver, tituloWidget);
-
-  const botones = [...bloque.querySelectorAll(".e-n-tabs-heading > .e-n-tab-title")];
   let secuencia = 0;
 
   const filaDocumento = (doc) => {
@@ -386,32 +423,61 @@ function armarPlanificacion({ C, RUTA, RUTA_MODO }) {
   const filaEnlace = (e) => {
     const fila = modelos.filaEnlace.cloneNode(true);
     fila.setAttribute("href", e.url);
+    // Las páginas de la maqueta se abren en la misma pestaña, como el banner.
+    if (e.url.startsWith("/")) fila.removeAttribute("target");
     textoDe($(".elementor-icon-box-title span", fila), e.titulo);
     textoDe($(".elementor-icon-box-description", fila), e.detalle);
     return fila;
   };
 
-  C.pestanas.forEach((pestana, i) => {
+  /** Tapa chiquita, como ícono, a la izquierda del título del acordeón. */
+  const tapaIcono = (doc) => {
+    const img = document.createElement("img");
+    img.className = "campus-actual-tapa-icono";
+    img.setAttribute("src", `${RUTA}/assets/img/${doc.tapa.archivo}`);
+    img.setAttribute("alt", "");
+    img.setAttribute("width", "212");
+    img.setAttribute("height", "300");
+    return img;
+  };
+
+  // Un grupo debajo del otro, sin pestañas para cambiar: cada grupo es una
+  // copia del widget de pestañas que deja una sola (la i-ésima, que trae su
+  // ícono: hoja para Documentos generales, señalador para Articulación).
+  const pestanas = $('[data-id="9abf152"]', bloque);
+  const modeloPestanas = pestanas.cloneNode(true);
+  let anterior = null;
+  C.grupos.forEach((grupo, i) => {
+    const widget = i === 0 ? pestanas : modeloPestanas.cloneNode(true);
+    const panelDe = (b) => widget.querySelector(`[id="${b.getAttribute("aria-controls")}"]`);
+    const botones = [...widget.querySelectorAll(".e-n-tabs-heading > .e-n-tab-title")];
     const boton = botones[i];
-    textoDe($(".e-n-tab-title-text", boton), pestana.titulo);
-    const panel = document.getElementById(boton.getAttribute("aria-controls"));
+    if (!boton) throw new Error(`El widget de pestañas no tiene una pestaña ${i + 1}`);
+    const panel = panelDe(boton);
+    botones.forEach((b) => b !== boton && (panelDe(b)?.remove(), b.remove()));
+    boton.setAttribute("aria-selected", "true");
+    boton.setAttribute("tabindex", "-1");
+    textoDe($(".e-n-tab-title-text", boton), grupo.titulo);
+    panel.classList.add("e-active");
     panel.replaceChildren();
 
+    // Todos los documentos cerrados: se ven los títulos de un vistazo y se
+    // abren en una segunda instancia.
     const acordeon = modelos.acordeon.cloneNode(true);
     const modeloItem = $("details", acordeon);
     const contenedor = modeloItem.parentElement;
     contenedor.replaceChildren();
-    pestana.documentos.forEach((doc, j) => {
+    grupo.documentos.forEach((doc, j) => {
       const item = modeloItem.cloneNode(true);
       const id = `e-n-accordion-item-2027${++secuencia}`;
       item.id = id;
+      item.removeAttribute("open");
       const resumen = $("summary", item);
       resumen.setAttribute("aria-controls", id);
-      resumen.setAttribute("aria-expanded", j === 0 ? "true" : "false");
+      resumen.setAttribute("aria-expanded", "false");
       resumen.setAttribute("data-accordion-index", String(j + 1));
-      if (j === 0) item.setAttribute("open", "");
-      else item.removeAttribute("open");
       textoDe($(".e-n-accordion-item-title-text", item), doc.acordeon);
+      $(".e-n-accordion-item-title-header", item).prepend(tapaIcono(doc));
       const region = $(':scope > [role="region"]', item);
       region.replaceChildren(filaDocumento(doc));
       if (doc.descargas?.length) {
@@ -419,28 +485,89 @@ function armarPlanificacion({ C, RUTA, RUTA_MODO }) {
         textoDe($(".elementor-heading-title", sub), doc.descargasTitulo);
         region.append(sub, listaDescargas(doc));
       }
-      (doc.enlaces ?? []).forEach((e) => region.append(filaEnlace(e)));
       contenedor.append(item);
     });
     panel.append(acordeon);
+    (grupo.enlaces ?? []).forEach((e) => panel.append(filaEnlace(e)));
+
+    if (anterior) anterior.after(widget);
+    anterior = widget;
   });
+}
+
+/**
+ * Plan Provincial de Matemática: la portada (con «Material Educativo») y la
+ * tarjeta del nivel donde se suma el documento, con el documento agregado en
+ * su acordeón. Los otros niveles se sacan para que la maqueta no maree, y nada
+ * lleva al Campus real.
+ */
+function armarPlanMatematica({ P, RUTA }) {
+  const $ = (sel, raiz = document) => {
+    const n = raiz.querySelector(sel);
+    if (!n) throw new Error(`No encontré ${sel}`);
+    return n;
+  };
+  const textoDe = (nodo, texto) => { nodo.textContent = texto; };
+
+  const contenido = $('[data-elementor-type="wp-page"]');
+  const portada = $(':scope > [data-id="7f4a2ec3"]', contenido);
+  const niveles = $(':scope > [data-id="7ce307dd"]', contenido);
+  [...contenido.children].forEach((hijo) => hijo !== portada && hijo !== niveles && hijo.remove());
+  const nivel = $(`#${P.nivel}`, niveles);
+  nivel.parentElement.querySelectorAll(":scope > .elementor-widget-template").forEach((t) => t !== nivel && t.remove());
+
+  // El documento, en el acordeón pedido (abierto, como lo muestra el Campus),
+  // después de los que ya están, clonando la fila del último.
+  const item = [...nivel.querySelectorAll("details.e-n-accordion-item")].find((d) => d.querySelector(".e-n-accordion-item-title-text")?.textContent.trim() === P.acordeon);
+  if (!item) throw new Error(`No encontré el acordeón «${P.acordeon}»`);
+  item.setAttribute("open", "");
+  $(":scope > summary", item).setAttribute("aria-expanded", "true");
+  const region = $(':scope > [role="region"]', item);
+  const doc = P.documento;
+  const fila = region.lastElementChild.cloneNode(true);
+  fila.querySelectorAll("a[href]").forEach((a) => {
+    a.setAttribute("href", doc.url);
+    a.removeAttribute("target");
+  });
+  fila.querySelectorAll("[data-ce-share]").forEach((n) => n.removeAttribute("data-ce-share"));
+  const img = $("img", fila);
+  img.setAttribute("src", `${RUTA}/assets/img/${doc.tapa.archivo}`);
+  ["srcset", "sizes", "loading", "decoding"].forEach((a) => img.removeAttribute(a));
+  img.setAttribute("alt", "");
+  img.classList.forEach((c) => c.startsWith("wp-image-") && img.classList.remove(c));
+  textoDe($(".elementor-icon-box-title a", fila), doc.titulo);
+  textoDe($(".elementor-icon-box-description", fila), doc.formato);
+  region.append(fila);
+
+  // Sin salidas al Campus real: los otros niveles de «Material Educativo» y
+  // los enlaces del resto del contenido quedan de muestra.
+  for (const a of contenido.querySelectorAll("a[href]")) {
+    if (fila.contains(a) || a.closest(".campus-actual-volver") || a.getAttribute("href") === `#${P.nivel}`) continue;
+    a.removeAttribute("href");
+    a.removeAttribute("target");
+    a.setAttribute("aria-disabled", "true");
+    a.style.cursor = "default";
+  }
 }
 
 /* ---------------------------------------------------------------- Armado */
 
 const navegador = await chromium.launch();
 try {
-  let html = await (await traer(PAGINA)).text();
-  html = html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, "");
-  html = await copiarCss(html);
+  const traerPagina = async (url) => {
+    const html = (await (await traer(url)).text())
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, "");
+    return copiarCss(html, url);
+  };
+  const htmlModo = await traerPagina(PAGINAS.modo);
+  const htmlPlan = await traerPagina(PAGINAS.plan);
   await generarImagenes(navegador);
 
   // DOM sin red: solo se edita y se vuelve a escribir.
   const contexto = await navegador.newContext();
   await contexto.route("**/*", (r) => r.abort());
-  const editar = async (pasos, estiloExtra = "") => {
+  const editar = async (html, pasos, estiloExtra = "") => {
     const pagina = await contexto.newPage();
     await pagina.setContent(html, { waitUntil: "domcontentloaded" });
     await pagina.evaluate(limpiar, RUTA_MODO);
@@ -454,13 +581,23 @@ try {
     return salida;
   };
 
-  const modo = await editar([[sumarBanner, { BANNER, ruta: PLANIFICACION_2027.ruta }], [soloPrimeraSeccion]]);
-  const plan = await editar([[armarPlanificacion, { C: PLANIFICACION_2027, RUTA, RUTA_MODO }]], ESTILO_PLANIFICACION);
-
-  await mkdir(path.join(SALIDA, "modo-secundaria", "planificacion-2027"), { recursive: true });
-  await writeFile(path.join(SALIDA, "modo-secundaria", "index.html"), modo);
-  await writeFile(path.join(SALIDA, "modo-secundaria", "planificacion-2027", "index.html"), plan);
-  console.log(`Listo: ${RUTA_MODO} (${Math.round(modo.length / 1024)} KB) y ${PLANIFICACION_2027.ruta} (${Math.round(plan.length / 1024)} KB)`);
+  const salidas = [
+    [RUTA_MODO, await editar(htmlModo, [[sumarBanner, { BANNER, ruta: PLANIFICACION_2027.ruta }], [soloPrimeraSeccion]])],
+    [PLANIFICACION_2027.ruta, await editar(htmlModo, [
+      [sumarVolver, { modelo: "2df8283", antes: '[data-id="91ebc95"]', ruta: RUTA_MODO, texto: "Volver a Modo Secundaria" }],
+      [armarPlanificacion, { C: PLANIFICACION_2027, RUTA }],
+    ], `${ESTILO_VOLVER}\n${ESTILO_PLANIFICACION}`)],
+    [PLAN_MATEMATICA.ruta, await editar(htmlPlan, [
+      [sumarVolver, { modelo: "9c7b653", antes: '[data-id="7f4a2ec3"] > .e-con-inner > [data-id="4595016f"]', ruta: PLANIFICACION_2027.ruta, texto: "Volver a Planificación 2027" }],
+      [armarPlanMatematica, { P: PLAN_MATEMATICA, RUTA }],
+    ], `${ESTILO_VOLVER}\n${ESTILO_PLAN}`)],
+  ];
+  for (const [ruta, html] of salidas) {
+    const carpeta = path.join(SALIDA, path.relative(RUTA, ruta));
+    await mkdir(carpeta, { recursive: true });
+    await writeFile(path.join(carpeta, "index.html"), html);
+    console.log(`${ruta} (${Math.round(html.length / 1024)} KB)`);
+  }
 } finally {
   await navegador.close();
 }
