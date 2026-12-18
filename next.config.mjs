@@ -21,6 +21,12 @@ const nextConfig = {
       },
     ],
   },
+  // Réplica estática del Campus actual (public/campus-actual, fuera de V3):
+  // /campus-actual/<ruta> sirve /campus-actual/<ruta>/index.html. Va después
+  // de los archivos, así el CSS, las fuentes y las imágenes se sirven tal cual.
+  async rewrites() {
+    return [{ source: '/campus-actual/:ruta*', destination: '/campus-actual/:ruta*/index.html' }]
+  },
 }
 
 export default nextConfig
