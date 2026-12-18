@@ -265,8 +265,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 		</style>
 		<style id="campus-actual-replica">body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>.elementor-location-single{flex:1 0 auto}
-.elementor-nav-menu--main .elementor-nav-menu>li:hover>ul.sub-menu{display:block;top:100%;left:0;z-index:100;width:auto;min-width:12em;max-width:none}
-.elementor-nav-menu--main .elementor-nav-menu ul.sub-menu a{white-space:nowrap}
+[data-elementor-type="header"],[data-elementor-type="header"] *,.elementor-widget-ucaddon_ajax_search,.elementor-widget-ucaddon_ajax_search *{pointer-events:none}
 .elementor-element-b7835c5{flex-shrink:0}
 body .elementor-18138 .elementor-element.campus-actual-volver{width:100%;margin-bottom:24px;margin-block-end:24px}.campus-actual-volver .elementor-button-wrapper{text-align:left}
 body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button,body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:hover,body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:focus{background-color:transparent;border:0;padding:0;width:auto;color:#E32153;fill:#E32153}
@@ -290,7 +289,7 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
 		<div class="elementor-element elementor-element-f2a0d3f e-con-full e-flex e-con e-child" data-id="f2a0d3f" data-element_type="container" data-e-type="container">
 				<div class="elementor-element elementor-element-f897fa4 elementor-widget elementor-widget-theme-site-logo elementor-widget-image" data-id="f897fa4" data-element_type="widget" data-e-type="widget" data-widget_type="theme-site-logo.default">
 				<div class="elementor-widget-container">
-											<a href="https://campuseducativo.santafe.edu.ar">
+											<a>
 			<img loading="lazy" width="274" height="84" src="https://campuseducativo.santafe.edu.ar/wp-content/uploads/sites/3/2023/03/logo_campus.png" class="attachment-medium_large size-medium_large wp-image-73" alt="">				</a>
 											</div>
 				</div>
@@ -299,17 +298,17 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
 				<div class="elementor-element elementor-element-82713b4 elementor-search-form--skin-full_screen elementor-hidden-desktop elementor-widget elementor-widget-search-form" data-id="82713b4" data-element_type="widget" data-e-type="widget" data-settings="{&quot;skin&quot;:&quot;full_screen&quot;}" data-widget_type="search-form.default">
 				<div class="elementor-widget-container">
 							<search role="search">
-			<form class="elementor-search-form" action="https://campuseducativo.santafe.edu.ar" method="get">
-												<div class="elementor-search-form__toggle" role="button" tabindex="0" aria-label="Buscar">
+			<form class="elementor-search-form" method="get">
+												<div class="elementor-search-form__toggle" role="button" tabindex="-1" aria-label="Buscar">
 					<div class="e-font-icon-svg-container"><svg aria-hidden="true" class="e-font-icon-svg e-fas-search" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"></path></svg></div>				</div>
 								<div class="elementor-search-form__container">
 					<label class="elementor-screen-only" for="elementor-search-form-82713b4">Buscar</label>
 
 					
-					<input id="elementor-search-form-82713b4" placeholder="Buscar..." class="elementor-search-form__input" type="search" name="s" value="">
+					<input id="elementor-search-form-82713b4" placeholder="Buscar..." class="elementor-search-form__input" type="search" name="s" value="" tabindex="-1" readonly="">
 					
 					
-										<div class="dialog-lightbox-close-button dialog-close-button" role="button" tabindex="0" aria-label="Cerrar este cuadro de búsqueda.">
+										<div class="dialog-lightbox-close-button dialog-close-button" role="button" tabindex="-1" aria-label="Cerrar este cuadro de búsqueda.">
 						<svg aria-hidden="true" class="e-font-icon-svg e-eicon-close" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"><path d="M742 167L500 408 258 167C246 154 233 150 217 150 196 150 179 158 167 167 154 179 150 196 150 212 150 229 154 242 171 254L408 500 167 742C138 771 138 800 167 829 196 858 225 858 254 829L496 587 738 829C750 842 767 846 783 846 800 846 817 842 829 829 842 817 846 804 846 783 846 767 842 750 829 737L588 500 833 258C863 229 863 200 833 171 804 137 775 137 742 167Z"></path></svg>					</div>
 									</div>
 			</form>
@@ -319,37 +318,16 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
 				<div class="elementor-element elementor-element-b52db95 elementor-widget-mobile__width-auto elementor-nav-menu__align-center elementor-nav-menu--stretch elementor-nav-menu--dropdown-tablet elementor-nav-menu__text-align-aside elementor-nav-menu--toggle elementor-nav-menu--burger elementor-widget elementor-widget-nav-menu" data-id="b52db95" data-element_type="widget" data-e-type="widget" data-settings="{&quot;full_width&quot;:&quot;stretch&quot;,&quot;layout&quot;:&quot;horizontal&quot;,&quot;submenu_icon&quot;:{&quot;value&quot;:&quot;&lt;svg aria-hidden=\&quot;true\&quot; class=\&quot;e-font-icon-svg e-fas-caret-down\&quot; viewBox=\&quot;0 0 320 512\&quot; xmlns=\&quot;http:\/\/www.w3.org\/2000\/svg\&quot;&gt;&lt;path d=\&quot;M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z\&quot;&gt;&lt;\/path&gt;&lt;\/svg&gt;&quot;,&quot;library&quot;:&quot;fa-solid&quot;},&quot;toggle&quot;:&quot;burger&quot;}" data-widget_type="nav-menu.default">
 				<div class="elementor-widget-container">
 								<nav aria-label="Menú" class="elementor-nav-menu--main elementor-nav-menu__container elementor-nav-menu--layout-horizontal e--pointer-none">
-				<ul id="menu-1-b52db95" class="elementor-nav-menu"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-93"><a href="https://campuseducativo.santafe.edu.ar/formacion-continua/" class="elementor-item">Formación Continua</a></li>
+				<ul id="menu-1-b52db95" class="elementor-nav-menu"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-93"><a class="elementor-item">Formación Continua</a></li>
 <li class="menu-item menu-item-type-custom menu-item-object-custom current-menu-ancestor current-menu-parent menu-item-has-children menu-item-12962"><a class="elementor-item has-submenu">Programas<span class="sub-arrow"><svg aria-hidden="true" class="e-font-icon-svg e-fas-caret-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg></span></a>
-<ul class="sub-menu elementor-nav-menu--dropdown">
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-35319"><a href="https://campuseducativo.santafe.edu.ar/raiz-plan-de-alfabetizacion-santafesino/" class="elementor-sub-item">RAIZ, Plan de Alfabetización Santafesino</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-38400"><a href="https://campuseducativo.santafe.edu.ar/educacion-digital/" class="elementor-sub-item">Educación Digital</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-38399"><a href="https://campuseducativo.santafe.edu.ar/diseno-curricular/" class="elementor-sub-item">Diseño Curricular Educación Primaria</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-92"><a href="https://campuseducativo.santafe.edu.ar/programas/comunidades-de-aprendizaje/" class="elementor-sub-item">Comunidades de Aprendizajes</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-44449"><a href="https://campuseducativo.santafe.edu.ar/plan-provincial-de-matematica/" class="elementor-sub-item">Plan Provincial de Matemática</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-18138 current_page_item menu-item-18303"><a href="/campus-actual/modo-secundaria" aria-current="page" class="elementor-sub-item elementor-item-active">Modo Secundaria</a></li>
-</ul>
+
 </li>
-<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-91"><a href="https://campuseducativo.santafe.edu.ar/recursos-pedagogicos/" class="elementor-item">Recursos</a></li>
-<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-89"><a href="https://campuseducativo.santafe.edu.ar/blog/" class="elementor-item">Blog</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-91"><a class="elementor-item">Recursos</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-89"><a class="elementor-item">Blog</a></li>
 </ul>			</nav>
-					<div class="elementor-menu-toggle" role="button" tabindex="0" aria-label="Alternar menú" aria-expanded="false">
+					<div class="elementor-menu-toggle" role="button" tabindex="-1" aria-label="Alternar menú" aria-expanded="false" aria-hidden="true">
 			<svg aria-hidden="true" role="presentation" class="elementor-menu-toggle__icon--open e-font-icon-svg e-eicon-menu-bar" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"><path d="M104 333H896C929 333 958 304 958 271S929 208 896 208H104C71 208 42 237 42 271S71 333 104 333ZM104 583H896C929 583 958 554 958 521S929 458 896 458H104C71 458 42 487 42 521S71 583 104 583ZM104 833H896C929 833 958 804 958 771S929 708 896 708H104C71 708 42 737 42 771S71 833 104 833Z"></path></svg><svg aria-hidden="true" role="presentation" class="elementor-menu-toggle__icon--close e-font-icon-svg e-eicon-close" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"><path d="M742 167L500 408 258 167C246 154 233 150 217 150 196 150 179 158 167 167 154 179 150 196 150 212 150 229 154 242 171 254L408 500 167 742C138 771 138 800 167 829 196 858 225 858 254 829L496 587 738 829C750 842 767 846 783 846 800 846 817 842 829 829 842 817 846 804 846 783 846 767 842 750 829 737L588 500 833 258C863 229 863 200 833 171 804 137 775 137 742 167Z"></path></svg>		</div>
-					<nav class="elementor-nav-menu--dropdown elementor-nav-menu__container" aria-hidden="true">
-				<ul id="menu-2-b52db95" class="elementor-nav-menu"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-93"><a href="https://campuseducativo.santafe.edu.ar/formacion-continua/" class="elementor-item" tabindex="-1">Formación Continua</a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom current-menu-ancestor current-menu-parent menu-item-has-children menu-item-12962"><a class="elementor-item has-submenu" tabindex="-1">Programas<span class="sub-arrow"><svg aria-hidden="true" class="e-font-icon-svg e-fas-caret-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg></span></a>
-<ul class="sub-menu elementor-nav-menu--dropdown">
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-35319"><a href="https://campuseducativo.santafe.edu.ar/raiz-plan-de-alfabetizacion-santafesino/" class="elementor-sub-item" tabindex="-1">RAIZ, Plan de Alfabetización Santafesino</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-38400"><a href="https://campuseducativo.santafe.edu.ar/educacion-digital/" class="elementor-sub-item" tabindex="-1">Educación Digital</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-38399"><a href="https://campuseducativo.santafe.edu.ar/diseno-curricular/" class="elementor-sub-item" tabindex="-1">Diseño Curricular Educación Primaria</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-92"><a href="https://campuseducativo.santafe.edu.ar/programas/comunidades-de-aprendizaje/" class="elementor-sub-item" tabindex="-1">Comunidades de Aprendizajes</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-44449"><a href="https://campuseducativo.santafe.edu.ar/plan-provincial-de-matematica/" class="elementor-sub-item" tabindex="-1">Plan Provincial de Matemática</a></li>
-	<li class="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-18138 current_page_item menu-item-18303"><a href="/campus-actual/modo-secundaria" aria-current="page" class="elementor-sub-item elementor-item-active" tabindex="-1">Modo Secundaria</a></li>
-</ul>
-</li>
-<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-91"><a href="https://campuseducativo.santafe.edu.ar/recursos-pedagogicos/" class="elementor-item" tabindex="-1">Recursos</a></li>
-<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-89"><a href="https://campuseducativo.santafe.edu.ar/blog/" class="elementor-item" tabindex="-1">Blog</a></li>
-</ul>			</nav>
+					
 						</div>
 				</div>
 				</div>
@@ -667,7 +645,7 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
   <div class="uc-ajax-search__input-wrapper">
     
     <div class="uc-ajax-search__input-wrapper-inner"> 
-      <input type="text" class="uc-ajax-search__input" value="" aria-label="search" placeholder="Buscar..." data-open-homeurl="_self">
+      <input type="text" class="uc-ajax-search__input" value="" aria-label="search" placeholder="Buscar..." data-open-homeurl="_self" tabindex="-1" readonly="">
 
     
     
@@ -682,7 +660,7 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
       
     </div>
       
-	<button type="button" aria-label="button" class="uc-ajax-search__btn uc-inactive" name="search-btn" value="" data-page-url=""><span class="uc-ajax-search__btn_icon"><i class="fas fa-search"></i></span></button> 
+	<button type="button" aria-label="button" class="uc-ajax-search__btn uc-inactive" name="search-btn" value="" data-page-url="" tabindex="-1"><span class="uc-ajax-search__btn_icon"><i class="fas fa-search"></i></span></button> 
 	
 
       
@@ -1878,17 +1856,6 @@ document.querySelectorAll('.e-n-tabs').forEach(function(tabs){
       var p=document.getElementById(b.getAttribute('aria-controls'));if(p)p.classList.toggle('e-active',on);});
   });});
 });
-document.querySelectorAll('.elementor-menu-toggle').forEach(function(t){t.addEventListener('click',function(){
-  var on=t.classList.toggle('elementor-active');t.setAttribute('aria-expanded',on?'true':'false');
-  var c=t.nextElementSibling,w=t.closest('.elementor-widget-nav-menu');if(!c)return;
-  c.style.setProperty('--menu-height','1000vmax');
-  if(w&&w.classList.contains('elementor-nav-menu--stretch')){var r=w.getBoundingClientRect();
-    c.style.top=t.offsetHeight+'px';c.style.width=document.documentElement.clientWidth+'px';c.style.left=(-r.left)+'px';}
-});});
-document.querySelectorAll('nav.elementor-nav-menu--dropdown a.has-submenu').forEach(function(a){a.addEventListener('click',function(e){
-  var ul=a.nextElementSibling;if(!ul)return;e.preventDefault();var on=ul.style.display!=='block';
-  ul.style.display=on?'block':'';a.classList.toggle('highlighted',on);a.setAttribute('aria-expanded',on?'true':'false');
-});});
 document.querySelectorAll('details.e-n-accordion-item').forEach(function(d){d.addEventListener('toggle',function(){
   var s=d.querySelector(':scope>summary');if(s)s.setAttribute('aria-expanded',d.open?'true':'false');
 });});
