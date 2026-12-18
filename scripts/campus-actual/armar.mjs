@@ -206,9 +206,13 @@ document.querySelectorAll('details.e-n-accordion-item').forEach(function(d){d.ad
 // El pie siempre al fondo de la pantalla, aunque el contenido sea corto
 // (por ejemplo, una pestaña con los acordeones cerrados o una pantalla alta):
 // el cuerpo ocupa al menos el alto de la ventana y el contenido se estira.
+// Entre 1025 y 1200 px el Campus pega todo al borde (el contenido mide 1140 px
+// y los contenedores no tienen margen lateral): ahí el contenido deja 30 px
+// por lado, como en tableta. Desde 1200 px no cambia nada.
 const ESTILO = `body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>.elementor-location-single{flex:1 0 auto}
-[data-elementor-type="header"],[data-elementor-type="header"] *,.elementor-widget-ucaddon_ajax_search,.elementor-widget-ucaddon_ajax_search *{pointer-events:none}`;
+[data-elementor-type="header"],[data-elementor-type="header"] *,.elementor-widget-ucaddon_ajax_search,.elementor-widget-ucaddon_ajax_search *{pointer-events:none}
+@media (min-width:1025px){body .elementor .e-con-boxed.e-parent>.e-con-inner{max-width:min(var(--content-width),calc(100% - 60px))}}`;
 // «Volver» (ver sumarVolver): el botón de «Descargar PDF» sin borde ni fondo,
 // alineado a la izquierda y separado de lo que sigue. Lo usan las dos
 // páginas internas.
@@ -218,25 +222,54 @@ ${V} .elementor-button,${V} .elementor-button:hover,${V} .elementor-button:focus
 ${V} .elementor-button:hover svg,${V} .elementor-button:focus svg{fill:#E32153}
 ${V} .elementor-button:hover .elementor-button-text{text-decoration:underline;text-underline-offset:3px}
 ${V} .elementor-button{font-family:Inter,sans-serif;font-size:.9rem;font-weight:500;line-height:1}${V} .elementor-button-content-wrapper{gap:10px}`;
+// Selector con más peso que el de Elementor para un elemento por su id
+// (Elementor usa «.elementor-<página> .elementor-element.elementor-element-<id>»).
+const E = (id) => `body .elementor .elementor-element.elementor-element-${id}`;
+// Filas de documento (tapa, título y «Descargar PDF»): el botón no se parte en
+// dos líneas ni se achica cuando el título es largo; en celular, tapa, título
+// y botón van uno debajo del otro y centrados, sea cual sea el largo del
+// título. «Volver» es un clon del mismo botón y queda afuera de estas reglas.
+const filasDocumento = ({ fila, titulo, columnaBoton, boton }) => `${E(columnaBoton)}{flex-shrink:0}
+${E(boton)}:not(.campus-actual-volver) .elementor-button{white-space:nowrap}
+@media (max-width:767px){${E(fila)}{flex-direction:column;align-items:center}${E(titulo)}{width:100%}${E(boton)}:not(.campus-actual-volver) .elementor-button-wrapper{text-align:center}}`;
+// Modo Secundaria: en tableta, la introducción va antes de los accesos, como
+// en celular y escritorio (en el Campus, el contenedor de los accesos tiene
+// «Orden: primero» solo en tableta), y los accesos dejan el mismo margen que
+// la introducción en vez de ir de borde a borde. La sección es un contenedor
+// interno, así que también necesita el margen de 30 px entre 1025 y 1200 px.
+const ESTILO_MODO = `@media (max-width:1024px){${E("20ae5f8d")}{--order:0;order:0}}
+@media (min-width:1025px){${E("dc690a3")}>.e-con-inner{max-width:min(var(--content-width),calc(100% - 60px))}}
+@media (min-width:768px) and (max-width:1024px){${E("20ae5f8d")}{--padding-left:30px;--padding-right:30px;padding-left:30px;padding-right:30px}}`;
 // Solo en Planificación 2027, equivalentes a ajustes de los widgets en
-// Elementor: la tapa no se achica con títulos largos; el segundo grupo se
+// Elementor: la tapa no se achica con títulos largos; la bajada va a la
+// izquierda también en tableta, alineada con el título; el segundo grupo se
 // separa del primero; el título de cada grupo es una pestaña única, que no se
-// cliquea; la tapa chiquita va a la izquierda del título de cada acordeón; en
-// celular, el título del grupo baja a otra línea en vez de cortarse
-// (Pestañas anidadas › «Desplazamiento horizontal»: no).
+// cliquea y que baja a otra línea si no entra (Pestañas anidadas ›
+// «Desplazamiento horizontal»: no); la tapa chiquita va a la izquierda del
+// título de cada acordeón.
 const ESTILO_PLANIFICACION = `.elementor-element-b7835c5{flex-shrink:0}
+${E("c17ecc4")},${E("c17ecc4")} .elementor-heading-title{text-align:left}
 .elementor-element-9abf152+.elementor-element-9abf152{margin-top:24px}
-.elementor-element-9abf152 .e-n-tab-title{pointer-events:none;cursor:default}
+.elementor-element-9abf152 .e-n-tab-title{pointer-events:none;cursor:default;min-width:0;flex-shrink:1;white-space:normal}
+.elementor-element-9abf152 .e-n-tab-title-text{white-space:normal}
 .elementor-element-9abf152 .e-n-accordion-item-title-header{display:flex;align-items:center;gap:14px}
 .campus-actual-tapa-icono{flex:none;display:block;width:30px;height:auto;aspect-ratio:212/300;border:1px solid #E3E1EA;border-radius:2px}
-@media (max-width:767px){.elementor-element-9abf152 .e-n-tabs-heading{flex-wrap:wrap;overflow-x:visible}}`;
+@media (max-width:767px){.elementor-element-9abf152 .e-n-tabs-heading{flex-wrap:wrap;overflow-x:visible}}
+${filasDocumento({ fila: "7ec196b", titulo: "5985946", columnaBoton: "bdccdd6", boton: "2df8283" })}`;
 // Solo en el Plan de Matemática: «Volver» va arriba a la izquierda de la
-// portada, en el aire que ya tiene sobre la imagen (en celular, donde la
-// portada es una columna, queda primero); la tapa del documento nuevo no se
-// achica con su título largo.
+// portada, en el aire que ya tiene sobre la imagen (en escritorio la portada
+// baja 20 px para que no quede pegado a la foto; en celular, donde la portada
+// es una columna, queda primero); en tableta y celular la foto no se
+// estira al alto de «Material Educativo» (si no, asoma el fondo del recuadro
+// debajo); en celular las pestañas bajan de línea en vez de cortarse; la tapa
+// del documento nuevo no se achica con su título largo.
 const P = "body .elementor .elementor-element.elementor-element-7f4a2ec3";
 const ESTILO_PLAN = `@media (min-width:768px){${P}>.e-con-inner{position:relative}${P} .elementor-element.campus-actual-volver{position:absolute;top:20px;left:0;width:auto;margin:0}}
-.elementor-element-994a9d7{flex-shrink:0}`;
+@media (min-width:1025px){${P}>.e-con-inner{padding-top:20px}}
+@media (max-width:1024px){${E("4595016f")}{align-self:center;--min-height:0px;min-height:0}}
+@media (max-width:767px){${E("55002c0")} .e-n-tabs-heading{flex-wrap:wrap;overflow-x:visible}}
+.elementor-element-994a9d7{flex-shrink:0}
+${filasDocumento({ fila: "170096f", titulo: "05874e6", columnaBoton: "a745612", boton: "9c7b653" })}`;
 
 /** Limpieza común: lo que sin los scripts del sitio quedaría oculto o roto. */
 function limpiar(RUTA_MODO) {
@@ -582,7 +615,7 @@ try {
   };
 
   const salidas = [
-    [RUTA_MODO, await editar(htmlModo, [[sumarBanner, { BANNER, ruta: PLANIFICACION_2027.ruta }], [soloPrimeraSeccion]])],
+    [RUTA_MODO, await editar(htmlModo, [[sumarBanner, { BANNER, ruta: PLANIFICACION_2027.ruta }], [soloPrimeraSeccion]], ESTILO_MODO)],
     [PLANIFICACION_2027.ruta, await editar(htmlModo, [
       [sumarVolver, { modelo: "2df8283", antes: '[data-id="91ebc95"]', ruta: RUTA_MODO, texto: "Volver a Modo Secundaria" }],
       [armarPlanificacion, { C: PLANIFICACION_2027, RUTA }],
