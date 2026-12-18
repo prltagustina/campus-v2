@@ -178,7 +178,8 @@ async function generarImagenes(navegador) {
 /* ----------------------------------------------------------------- HTML */
 
 // Lo que hacían los scripts de Elementor y hace falta en una copia estática:
-// cambiar de pestaña, abrir el menú en celular y los submenús al pasar.
+// cambiar de pestaña y mantener el estado del acordeón. El encabezado es
+// ficticio (ver encabezadoFicticio), así que el menú no tiene script.
 const SCRIPT = `<script>(function(){
 document.querySelectorAll('.e-n-tabs').forEach(function(tabs){
   var btns=tabs.querySelectorAll(':scope>.e-n-tabs-heading>.e-n-tab-title');
@@ -188,17 +189,6 @@ document.querySelectorAll('.e-n-tabs').forEach(function(tabs){
       var p=document.getElementById(b.getAttribute('aria-controls'));if(p)p.classList.toggle('e-active',on);});
   });});
 });
-document.querySelectorAll('.elementor-menu-toggle').forEach(function(t){t.addEventListener('click',function(){
-  var on=t.classList.toggle('elementor-active');t.setAttribute('aria-expanded',on?'true':'false');
-  var c=t.nextElementSibling,w=t.closest('.elementor-widget-nav-menu');if(!c)return;
-  c.style.setProperty('--menu-height','1000vmax');
-  if(w&&w.classList.contains('elementor-nav-menu--stretch')){var r=w.getBoundingClientRect();
-    c.style.top=t.offsetHeight+'px';c.style.width=document.documentElement.clientWidth+'px';c.style.left=(-r.left)+'px';}
-});});
-document.querySelectorAll('nav.elementor-nav-menu--dropdown a.has-submenu').forEach(function(a){a.addEventListener('click',function(e){
-  var ul=a.nextElementSibling;if(!ul)return;e.preventDefault();var on=ul.style.display!=='block';
-  ul.style.display=on?'block':'';a.classList.toggle('highlighted',on);a.setAttribute('aria-expanded',on?'true':'false');
-});});
 document.querySelectorAll('details.e-n-accordion-item').forEach(function(d){d.addEventListener('toggle',function(){
   var s=d.querySelector(':scope>summary');if(s)s.setAttribute('aria-expanded',d.open?'true':'false');
 });});
@@ -208,8 +198,7 @@ document.querySelectorAll('details.e-n-accordion-item').forEach(function(d){d.ad
 // el cuerpo ocupa al menos el alto de la ventana y el contenido se estira.
 const ESTILO = `body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>.elementor-location-single{flex:1 0 auto}
-.elementor-nav-menu--main .elementor-nav-menu>li:hover>ul.sub-menu{display:block;top:100%;left:0;z-index:100;width:auto;min-width:12em;max-width:none}
-.elementor-nav-menu--main .elementor-nav-menu ul.sub-menu a{white-space:nowrap}`;
+[data-elementor-type="header"],[data-elementor-type="header"] *,.elementor-widget-ucaddon_ajax_search,.elementor-widget-ucaddon_ajax_search *{pointer-events:none}`;
 // Solo en Planificación 2027, equivalentes a ajustes del widget en Elementor:
 // la tapa no se achica con títulos largos y, en celular, las pestañas bajan a
 // otra línea en vez de cortarse (Pestañas anidadas › «Desplazamiento
@@ -223,6 +212,37 @@ body .elementor-18138 .elementor-element.campus-actual-volver .elementor-button:
 
 /** Limpieza común: lo que sin los scripts del sitio quedaría oculto o roto. */
 function limpiar(RUTA_MODO) {
+  /**
+   * Encabezado ficticio: se ve como el del Campus pero no navega ni trae el
+   * contenido del menú. Sin enlaces, sin submenús (el desplegable de
+   * Programas y el menú de celular completos), y la búsqueda solo de muestra.
+   * Las tres rayitas de celular quedan visibles pero no abren nada.
+   */
+  function encabezadoFicticio() {
+    const encabezado = document.querySelector('[data-elementor-type="header"]');
+    if (!encabezado) throw new Error("No encontré el encabezado");
+    encabezado.querySelectorAll("ul.sub-menu, nav.elementor-nav-menu--dropdown").forEach((n) => n.remove());
+    // Flechita de «Programas», como se ve en el Campus (la agrega SmartMenus).
+    const flecha = '<span class="sub-arrow"><svg aria-hidden="true" class="e-font-icon-svg e-fas-caret-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg></span>';
+    encabezado.querySelectorAll("li.menu-item-has-children > a").forEach((a) => {
+      a.classList.add("has-submenu");
+      if (!a.querySelector(".sub-arrow")) a.insertAdjacentHTML("beforeend", flecha);
+    });
+    const busquedas = [encabezado, ...document.querySelectorAll(".elementor-widget-ucaddon_ajax_search")];
+    for (const zona of busquedas) {
+      zona.querySelectorAll("a[href]").forEach((a) => a.removeAttribute("href"));
+      zona.querySelectorAll("input, button, [tabindex]").forEach((c) => {
+        c.setAttribute("tabindex", "-1");
+        if (c.tagName === "INPUT") c.setAttribute("readonly", "");
+      });
+      zona.querySelectorAll("form").forEach((f) => f.removeAttribute("action"));
+    }
+    encabezado.querySelectorAll(".elementor-menu-toggle").forEach((t) => {
+      t.removeAttribute("aria-controls");
+      t.setAttribute("aria-hidden", "true");
+    });
+  }
+
   document.querySelectorAll(".elementor-invisible").forEach((e) => e.classList.remove("elementor-invisible"));
   document.querySelectorAll('link[rel="alternate"],link[rel="canonical"],link[rel="shortlink"],link[rel="dns-prefetch"],link[rel="profile"],link[rel="https://api.w.org/"],link[rel="EditURI"],meta[name="generator"]').forEach((e) => e.remove());
   document.querySelectorAll('[id^="ea11y"]:not(link), .ea11y-skip-to-content-link, .ea11y-skip-to-content-backdrop').forEach((e) => e.remove());
@@ -230,12 +250,7 @@ function limpiar(RUTA_MODO) {
   robots.name = "robots";
   robots.content = "noindex, nofollow";
   document.head.prepend(robots);
-  // Flechita de los ítems con submenú (en el sitio la agrega SmartMenus).
-  const flecha = '<span class="sub-arrow"><svg aria-hidden="true" class="e-font-icon-svg e-fas-caret-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg></span>';
-  document.querySelectorAll(".elementor-nav-menu li.menu-item-has-children > a").forEach((a) => {
-    a.classList.add("has-submenu");
-    if (!a.querySelector(".sub-arrow")) a.insertAdjacentHTML("beforeend", flecha);
-  });
+  encabezadoFicticio();
   document.querySelectorAll("a[href]").forEach((a) => {
     if (/^https:\/\/campuseducativo\.santafe\.edu\.ar\/programas\/modo-secundaria\/?$/.test(a.getAttribute("href"))) a.setAttribute("href", RUTA_MODO);
   });
